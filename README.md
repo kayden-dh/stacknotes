@@ -1,5 +1,7 @@
 # Stack Notes
 
+**Live site: [kayden-dh.github.io/stacknotes](https://kayden-dh.github.io/stacknotes/)**
+
 Free, visual notes that explain how software works, one step at a time. Each lesson is a live diagram: click **Next** to watch requests move between parts of a system, read one simple idea per step, then check yourself with a short question.
 
 ## Courses
@@ -22,6 +24,13 @@ Free, visual notes that explain how software works, one step at a time. Each les
 - A quick question to check understanding
 
 Progress is saved in your browser (no account needed).
+
+## How it's built
+
+- Plain HTML, CSS and JavaScript, with no framework and no build step
+- Each lesson is stored as data (parts, steps, quiz), and one engine draws every diagram from it as SVG
+- Progress is saved in the browser with `localStorage`
+- Hosted for free on GitHub Pages
 
 ## Project structure
 
