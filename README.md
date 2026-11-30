@@ -55,7 +55,3 @@ Open `index.html` in a browser. That's it.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then save.
 4. After a minute the site is live at `https://<your-username>.github.io/<repo-name>/`.
-
-## Credits
-
-Inspired by the step-through format of [designedtoscale.app](https://designedtoscale.app/). Lessons, code and design are original, built with AI assistance.
