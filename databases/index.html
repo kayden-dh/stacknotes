@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases · Stack Notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6bff%22/%3E%3Crect%20x%3D%226%22%20y%3D%2238%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.65%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2223%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.85%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2210%22%20width%3D%2218%22%20height%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2210%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2225%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sharp senior engineer explaining to a smart friend; plain words, no fluff.
+   IDEA: a live architecture console: you step through it and watch requests move.
+   PICTURE: a large clean diagram; parts light up blue when busy and red when they fail.
+   COLOUR and TYPE: near-white ground, ink text, one electric blue for the active path, red for failure; Space Grotesk + Inter.
+   LAYOUT: lesson list on the left, stage, narration and controls on the right; stacks on phones. */
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--soft:#eef1f6;--line:#e1e5ec;--ink:#14161b;--muted:#5b6270;--acc:#2f6bff;--acc2:#1f4fd1;--bad:#e5484d;--ok:#2e9e6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:22px max(4vw,16px) 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{flex:none;width:44px;height:44px}
+header h1{margin:0;font:600 clamp(30px,4vw,42px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--muted)}
+.prog{min-width:220px;flex:0 1 320px}
+.prog span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1400px;margin:0 auto}
+aside{border-right:1px solid var(--line);padding:18px 14px 40px;max-height:100vh;overflow-y:auto;position:sticky;top:0;align-self:start}
+aside input{width:100%;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+.mod{margin-top:18px}
+.mod h3{display:flex;align-items:center;gap:8px;margin:0 0 6px 6px;font:600 14px/1.3 "Space Grotesk",system-ui,sans-serif;color:var(--ink)}
+.mod h3 i{width:8px;height:8px;border-radius:2px}
+.les{display:flex;gap:10px;align-items:center;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:15px;color:var(--muted)}
+.les:hover{background:var(--soft);color:var(--ink)}
+.les[aria-current=true]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.les b{flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid #c3c9d4;font-size:10px;color:#fff}
+.les.done b{background:var(--ok);border-color:var(--ok)}
+.les.done b::after{content:"✓";font-weight:700}
+.empty{color:var(--muted);font-size:14px;margin:16px 8px}
+main{padding:24px max(3vw,16px) 48px}
+.crumb{color:var(--acc);font-size:14px;font-weight:600}
+main h2{margin:4px 0 4px;font:600 clamp(28px,3.4vw,40px)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.sum{margin:0 0 16px;color:var(--muted);max-width:68ch}
+.fig{position:relative;border-radius:16px;background:#fff radial-gradient(circle,#dfe3ea 1px,transparent 1.2px) 0 0/20px 20px;border:1px solid var(--line);overflow:hidden}
+.fig svg{display:block;width:100%}
+.nd .b{fill:#fff;stroke:#cdd3dd;stroke-width:1.5;transition:fill .25s,stroke .25s}
+.nd text{fill:var(--ink);text-anchor:middle;dominant-baseline:middle;font-family:"Inter",system-ui,sans-serif}
+.nd .lbl{font-weight:600}
+.nd .kind{fill:var(--muted)}
+.nd .slot{stroke:#cdd3dd;stroke-width:2;stroke-linecap:round}
+.nd.hot .b{fill:var(--acc);stroke:var(--acc2)}
+.nd.bad .b{fill:var(--bad);stroke:#c4363b}
+.nd.hot text,.nd.bad text{fill:#fff}
+.nd.hot .kind,.nd.bad .kind{fill:rgba(255,255,255,.82)}
+.nd.hot .slot,.nd.bad .slot{stroke:rgba(255,255,255,.5)}
+.nd.hot .kd,.nd.bad .kd{fill:#fff}
+.ed{stroke:#cfd5df;stroke-width:1.5;stroke-dasharray:4 6}
+.fl{stroke:var(--acc);stroke-width:2.5}
+.pk{fill:var(--acc);stroke:#fff;stroke-width:2.5}
+.metrics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;min-height:36px}
+.metrics span{padding:6px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.metrics em{font-style:normal;color:var(--muted);margin-right:6px}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;margin-top:14px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.narr h4{margin:0 0 4px;font:600 21px/1.25 "Space Grotesk",system-ui,sans-serif}
+.narr p{margin:0;max-width:66ch}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:hover:not(:disabled){border-color:#c3c9d4}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.go:hover{background:#2a2e37}
+.dots{display:flex;gap:5px;padding:0 6px}
+.dots i{width:18px;height:4px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.quiz{margin-top:16px;padding:20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.quiz h4{margin:0 0 12px;font:600 19px/1.35 "Space Grotesk",system-ui,sans-serif}
+.opts{display:grid;gap:8px}
+.opt{min-height:46px;padding:10px 14px;text-align:left;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.right{border-color:var(--ok);background:#e9f7f0}
+.opt.wrong{border-color:var(--bad);background:#fdeeee}
+.why{margin:12px 0 0;color:var(--muted)}
+.note{margin-top:28px;font-size:13px;color:var(--muted)}
+.ib{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin:0 1px 0 3px;padding:0;border-radius:50%;border:0;background:var(--soft);color:var(--acc);font:italic 700 11px/1 Georgia,serif;vertical-align:2px;cursor:pointer}
+.ib::before{content:"";position:absolute;inset:-12px}
+.ib:hover,.ib[aria-expanded=true]{background:var(--acc);color:#fff}
+.pop{position:fixed;z-index:20;width:min(300px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 32px rgba(20,22,27,.25)}
+.pop b{display:block;font:600 15px/1.3 "Space Grotesk",system-ui,sans-serif}
+.pop small{display:block;color:#aeb6c4;font-size:13px;margin-bottom:6px}
+.pop[hidden]{display:none}
+.navbtn{display:none;margin-bottom:12px}
+.home{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+.analogy{margin:-6px 0 16px;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);max-width:72ch}
+.analogy span{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.key{margin-top:14px;padding:18px 20px;border-radius:14px;background:#eef3ff;border:1px solid #cddbff}
+.key b{font:600 15px/1.3 "Space Grotesk",system-ui,sans-serif;color:var(--acc2)}
+.key p{margin:4px 0 0;font-size:17px}
+.key .aws{margin-top:12px;font-size:15px;color:var(--muted)}
+.key .aws span{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:6px;background:#fff;border:1px solid #cddbff;color:#c05a00;font-size:13px;font-weight:600}
+.lv{margin-top:14px}
+.lvl{position:relative;display:block;margin:0;padding:10px 40px 10px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;list-style:none}
+.lvl::-webkit-details-marker{display:none}
+.lvl:hover{border-color:#c3c9d4}
+.lvl::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.lv[open]>.lvl::after{transform:translateY(-30%) rotate(-135deg)}
+.lv[open]>.lvl{margin-bottom:4px}
+.lvl h2{margin:0;font:600 16px/1.3 "Space Grotesk",system-ui,sans-serif}
+.lvl span{font-size:13px;color:var(--muted)}
+
+.mod.soon h3{color:var(--muted)}
+.mod.soon h3 i{background:#c3c9d4}
+.mod.soon p{margin:0 0 0 22px;font-size:13px;color:var(--muted)}
+.next{margin:24px 6px 0;padding:12px 14px;border-radius:10px;border:1px dashed #c3c9d4}
+.next h3{margin:0 0 4px;font:600 14px/1.3 "Space Grotesk",system-ui,sans-serif}
+.next p{margin:0;font-size:14px;color:var(--muted)}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ aside{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+ body.navopen aside{display:block}
+ .navbtn{display:inline-flex;align-items:center}
+}
+@media(max-width:600px){.narr{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i,.nd .b{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6bff"/><polyline points="16,44 30,32 44,20" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 3"/><rect x="9" y="40" width="14" height="10" rx="2" fill="#fff" fill-opacity=".6"/><rect x="14" y="51" width="4" height="2" fill="#fff" fill-opacity=".6"/><rect x="23" y="26" width="14" height="13" rx="2" fill="#fff" fill-opacity=".85"/><line x1="26" y1="30" x2="34" y2="30" stroke="#2f6bff" stroke-width="1.5"/><line x1="26" y1="34" x2="34" y2="34" stroke="#2f6bff" stroke-width="1.5"/><rect x="38" y="13" width="15" height="12" fill="#fff"/><ellipse cx="45.5" cy="13" rx="7.5" ry="3" fill="#fff"/><ellipse cx="45.5" cy="25" rx="7.5" ry="3" fill="#fff"/><path d="M38,13 a7.5,3 0 0 0 15,0" fill="none" stroke="#2f6bff" stroke-width="1.2"/></svg>
+  <div><a class="home" href="../index.html">Stack Notes</a><h1>Databases</h1><p>Inside the database: how data is stored, queried and kept safe.</p></div>
+ </div>
+ <div class="prog"><span id="progtxt">0 lessons done</span><div class="bar"><i id="progbar" style="width:0"></i></div></div>
+</header>
+<div class="wrap">
+ <aside id="side">
+  <label for="q" style="position:absolute;left:-9999px">Search lessons</label>
+  <input id="q" type="search" placeholder="Search lessons">
+  <div id="list"></div>
+ </aside>
+ <main>
+  <button class="btn navbtn" id="navbtn" aria-controls="side">All lessons</button>
+  <div class="crumb" id="crumb"></div>
+  <h2 id="title"></h2>
+  <p class="sum" id="sum"></p>
+  <p class="analogy" id="analogy"></p>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Architecture diagram"></svg></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="narr">
+   <div><h4 id="stitle"></h4><p id="stext"></p></div>
+   <div class="ctrl">
+    <button class="btn" id="back">Back</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="replay" title="Replay animation">Replay</button>
+    <button class="btn go" id="next">Next</button>
+   </div>
+  </div>
+  <div id="key"></div>
+  <div id="quiz"></div>
+  <div class="pop" id="pop" role="tooltip" hidden></div>
+ </main>
+</div>
+<script>
+{
+const LV=[{"t":"Databases","short":"","s":"Inside the database","m":[{"t":"How data is stored","l":[{"id":"pages-and-logs","t":"Rows, pages and logs","s":"What a table really is on disk.","a":"A filing cabinet: drawers (pages) hold folders (rows), and the clerk knows which drawer holds what.","n":"q:Query:client:10:50:0;e:Database engine:server:42:50:0;m:Memory buffer:cache:78:14:2;d:Data files:store:78:86:0","st":[["Tables become files","Under the hood, each table is stored in files on disk, split into fixed-size blocks called pages, often 8 or 16 KB.","e>d","d","page size=8–16 KB"],["Rows live in pages","Each page holds many rows. To read one row, the database reads the whole page it sits on.","e>d d>e","d","rows per page=dozens"],["Keep busy pages in memory","Recently used pages stay in a memory buffer, so repeat reads skip the disk.","e>m m>e","m","buffer hit rate=often 99%"],["Write to a log first","A change is first added to a write-ahead log, then applied to the pages. After a crash, the log replays anything unfinished.","q>e e>d","e",""],["Why it matters","Fewer pages touched means a faster query. Most database tuning comes down to this.","q>e e>m","m",""]],"k":"Tables live in pages on disk, busy pages are kept in memory, and a log protects every write.","aws":"RDS keeps these files on EBS volumes and manages the disks for you.","q":["Why do databases write to a log before changing the data files?",["So unfinished changes can be recovered after a crash","To make queries prettier","To save memory","To skip indexes"],0,"The log is the record of truth that lets the database finish or undo work after a crash."]},{"id":"schemas-types","t":"Schemas and data types","s":"The rules that decide what data is allowed in.","a":"A form with labelled boxes: the date goes here, the amount goes there, and the amount box won't accept letters.","n":"a:App:server:10:50:0;s:Schema:doc:48:14:0;t:Orders table:db:86:50:0","st":[["A schema is the plan","The schema lists each table's columns and the type of data each one holds.","s>t","s","columns=id, customer_id, total, created_at"],["Types protect data","total is a number and created_at is a timestamp. The database refuses 'abc' as a total.","a>t","","rejected=total = 'abc'","t"],["Pick types carefully","Store money as an exact decimal, never a floating-point number, so 0.1 + 0.2 really equals 0.3.","a>t","t","money type=DECIMAL(12,2)"],["Rules beyond types","NOT NULL means a value is required; UNIQUE stops duplicates, like two accounts with the same email.","a>s s>t","s",""],["Changing the plan","Adding a column or changing a type later is called a migration. On big tables it needs care.","s>t","t",""]],"k":"A schema defines columns, types and rules so bad data can't get in.","aws":"The schema works the same in RDS as in any PostgreSQL or MySQL database.","q":["Which type should store prices?",["An exact decimal type","A floating-point number","Plain text","A date"],0,"Floating-point numbers can't store many decimals exactly, which causes rounding errors in money."]},{"id":"normalization","t":"Normalization","s":"Store each fact once.","a":"Write a customer's address once in the contact book, instead of copying it onto every receipt.","n":"f:One big table:db:16:50:0;c:Customers:db:74:16:2;o:Orders:db:74:84:2","st":[["Everything in one table","Every order row repeats the customer's name, email and address.","","f","rows=10,000 orders"],["Copies drift apart","The customer changes their email. Some rows get updated, some don't, and now the data disagrees with itself.","","","versions of email=2","f"],["Split by subject","Normalization moves each fact to one place: customers in one table, orders in another, linked by customer_id.","f>c f>o","c o",""],["Change once","Updating the email now touches one row, and every order sees it through the link.","o>c","c","rows updated=1"],["Join when reading","The cost: reading an order with its customer needs a join. Usually well worth it for correct data.","c>o","o",""]],"k":"Store each fact once and link tables with keys; join them back together when reading.","aws":"Normalization is a design choice, and works the same in RDS, Aurora or on your laptop.","q":["What's the main problem normalization solves?",["Duplicated data getting out of sync","A slow internet connection","Having too few tables","Missing passwords"],0,"One copy of each fact means there's nothing to fall out of sync."]}]},{"t":"Asking questions with SQL","l":[{"id":"select-where","t":"SELECT, WHERE and ORDER BY","s":"The four parts of almost every query.","a":"Asking a librarian for books by one author, published after 2020, newest first, just the top ten.","n":"u:You:client:10:50:0;t:Orders table:db:50:50:0;r:Result:out:88:50:2","st":[["Pick columns","SELECT id, total FROM orders returns only those two columns.","u>t","t","columns=id, total"],["Filter rows","WHERE total > 100 keeps only the rows that match.","u>t","t","rows=10,000 → 820"],["Sort","ORDER BY created_at DESC puts the newest orders first.","t>r","r",""],["Limit","LIMIT 10 returns just the first 10, perfect for a 'recent orders' list.","t>r r>u","u","rows returned=10"]],"k":"SELECT picks columns, WHERE filters rows, ORDER BY sorts, and LIMIT trims.","aws":"Amazon Athena runs the same kind of SQL directly on files stored in S3.","q":["Which part of a query filters rows?",["WHERE","SELECT","ORDER BY","LIMIT"],0,"WHERE decides which rows are kept; SELECT decides which columns are shown."]},{"id":"joins","t":"Joins","s":"Combining tables to answer one question.","a":"Matching receipts to customer cards using the customer number printed on both.","n":"c:Customers:db:14:16:0;o:Orders:db:14:84:0;j:Join:server:52:50:1;r:Result:out:88:50:2","st":[["Two tables, one question","'Show each order with the customer's name.' Names live in customers, totals live in orders.","","c o",""],["Match on the key","JOIN customers ON orders.customer_id = customers.id pairs each order with its customer.","c>j o>j","j",""],["Inner join","An inner join returns only orders that have a matching customer.","j>r","r","rows=820"],["Left join","A left join keeps every row from the left table, even without a match. Customers with no orders show up with empty order columns.","c>j j>r","r","customers with no orders=included"],["Watch for duplicates","If a key isn't unique, one row can match many and multiply your totals. Know which side is 'one' and which is 'many'.","j>r","","totals=double counted","r"]],"k":"Joins combine tables through matching keys: inner keeps matches only, left keeps everything from the left.","aws":"Joins run inside the database, whether that's RDS, Aurora or Redshift.","q":["You want every customer, including those with no orders. Which join?",["A LEFT JOIN from customers to orders","An INNER JOIN","No join","A DELETE"],0,"A left join keeps every customer even when there's no matching order."]},{"id":"group-by","t":"GROUP BY and totals","s":"Turning many rows into summaries.","a":"A pivot table: group sales rows by month and add them up.","n":"t:Orders table:db:12:50:0;g:Group by month:server:50:50:1;r:Monthly totals:out:88:50:2","st":[["Summaries, not rows","SUM, COUNT and AVG turn many rows into one number: SELECT SUM(total) FROM orders.","t>r","r","revenue=$1.2M"],["Group by","GROUP BY month gives one row per month, each with its own total, just like a pivot table.","t>g g>r","g","rows=10,000 → 12"],["Filter groups","HAVING SUM(total) > 100000 keeps only the big months. WHERE filters rows before grouping; HAVING filters groups after.","g>r","r","months kept=5"],["Mind the blanks","COUNT(*) counts every row, but COUNT(email) skips empty emails. Empty values (NULLs) quietly change totals.","t>g","g",""]],"k":"Aggregates summarize rows, and GROUP BY makes one result per group, like a pivot table.","aws":"Amazon Redshift is built for big summary queries over huge tables.","q":["Which clause filters after grouping?",["HAVING","WHERE","ORDER BY","FROM"],0,"WHERE filters rows first; HAVING filters the grouped results."]}]},{"t":"Making queries fast","l":[{"id":"how-indexes-work","t":"How indexes work","s":"A few hops to any row among millions.","a":"The guide words at the top of each dictionary page let you skip straight to the right page.","n":"q:Query:client:10:50:0;root:Root page:store:38:50:0;br:Branch page:store:64:16:1;lf:Leaf page:store:90:16:2;row:Table row:db:90:84:3","st":[["A tree of pages","A B-tree index is a tree. The top page splits the values into ranges and points to the next level down.","q>root","root",""],["Follow the range","Looking for 'Maya', the root page says M–R is on one branch page.","root>br","br","pages read=2"],["Reach the leaf","The leaf page holds 'Maya' plus a pointer to where the full row lives.","br>lf","lf","pages read=3"],["Fetch the row","One more read gets the row: four page reads instead of thousands.","lf>row row>q","row","pages read=4|table size=50,000 pages"],["Column order matters","An index on (last_name, first_name) helps searches by last name, but not by first name alone, just like a phone book.","q>root","root",""]],"k":"An index is a sorted tree of pages, so a few hops find any value among millions of rows.","aws":"RDS Performance Insights shows which queries are slow and might need an index.","q":["An index is on (last_name, first_name). Which search can it speed up?",["WHERE last_name = 'Tran'","WHERE first_name = 'Leo' only","WHERE email = 'a@b.com'","None of them"],0,"Like a phone book, it's sorted by last name first."]},{"id":"query-plans","t":"Query plans","s":"How the database decides to run your query.","a":"A GPS picking the route before you drive: highway or side streets.","n":"u:Query:client:10:50:0;p:Planner:server:42:50:0;s:Full table scan:db:82:16:1;i:Index lookup:store:82:84:1","st":[["Same question, many routes","The database can answer one query in several ways: read the whole table, use an index, or join tables in different orders.","u>p","p",""],["The planner estimates","The planner uses statistics about your data to estimate the cost of each route, and picks the cheapest.","p>s p>i","s i",""],["See the plan","EXPLAIN shows the chosen plan. A full scan ('Seq Scan') on a big table is often the problem.","p>s","","plan=Seq Scan on orders","s"],["Fix and compare","Add an index, run EXPLAIN again, and the plan switches to the index.","p>i","i","time=3 s → 4 ms"],["Stale statistics","If the statistics are out of date, the planner guesses wrong. Databases refresh them regularly, usually on their own.","p>s","p",""]],"k":"EXPLAIN shows how the database will run a query; use it to spot full scans and fix them.","aws":"RDS Performance Insights highlights the queries worth running EXPLAIN on.","q":["A query is slow. What's a good first step?",["Run EXPLAIN to see the plan","Buy a bigger server right away","Delete the table","Restart your browser"],0,"The plan shows exactly where the time goes."]},{"id":"summary-tables","t":"Summary tables","s":"Precompute the answers to heavy, repeated questions.","a":"Keeping a running total on the whiteboard instead of re-adding every receipt each time someone asks.","n":"d:Dashboard:client:10:50:0;o:Orders, 10M rows:db:52:16:0;s:Daily totals:db:52:84:1;j:Nightly job:worker:90:50:2","st":[["Heavy repeated questions","A dashboard asks for revenue by day every time someone opens it, adding up 10 million rows.","d>o o>d","","query=~8 s","o"],["Precompute","Store the answer in a small summary table, with one row per day.","o>s","s","rows=365"],["Refresh on a schedule","A job updates the summary every night, or every few minutes.","j>o j>s","j",""],["Fast reads","The dashboard reads 365 rows instead of 10 million.","d>s s>d","s","query=~20 ms"],["The trade-off","The summary can be a little behind, and there are now two copies to keep in sync. Use it for heavy, popular questions only.","s>d","s","freshness=up to 1 day"]],"k":"Store precomputed answers for heavy, repeated questions, and accept they may be slightly behind.","aws":"PostgreSQL materialized views do this in RDS; Redshift supports them too.","q":["When is a summary table a good idea?",["A heavy query runs over and over with similar results","Every query is different","Data must be accurate to the millisecond","The table has 10 rows"],0,"Precomputing pays off when the same expensive answer is needed again and again."]}]},{"t":"Keeping data correct","l":[{"id":"transactions","t":"Transactions","s":"Several changes that succeed or fail together.","a":"Moving money between your accounts: the withdrawal and the deposit happen together, or not at all.","n":"a:Banking app:server:10:50:0;x:Account A:db:56:16:0;y:Account B:db:56:84:0;l:Transaction log:store:92:50:3","st":[["Two changes, one action","Transfer $100: subtract it from account A and add it to account B.","a>x a>y","x y","A=$500 → $400|B=$200 → $300"],["Crash in the middle","If the server dies after the subtraction but before the addition, $100 disappears.","a>x","","money lost=$100","y"],["Wrap it in a transaction","BEGIN, make both changes, then COMMIT. The database treats them as one unit.","a>x a>y","x y",""],["All or nothing","If anything fails before COMMIT, the database undoes both changes using its log.","x>l y>l","l","result=both or neither"],["ACID","Transactions are Atomic (all or nothing), Consistent (rules hold), Isolated (others don't see half-done work) and Durable (saved once committed).","a>x a>y","x y",""]],"k":"A transaction groups changes so they all happen, or none do.","aws":"RDS and Aurora support full transactions; DynamoDB supports them too, with some limits.","q":["What happens if a transaction fails halfway?",["Every change in it is undone","Half the changes stay","The table is deleted","Nothing can ever be saved again"],0,"That's the 'atomic' in ACID: all or nothing."]},{"id":"concurrency","t":"Two users at once","s":"Stopping simultaneous changes from clashing.","a":"Two people grabbing the last concert ticket at the same moment.","n":"u1:Ana:client:10:16:0;u2:Ben:client:10:84:0;d:Tickets table:db:64:50:0","st":[["One seat left","Ana and Ben both read 'seats left: 1' at the same moment.","d>u1 d>u2","d","seats left=1"],["Both buy","Both write 'seats left: 0' and both get a ticket. The concert is oversold.","u1>d u2>d","","tickets sold=2 for 1 seat","d"],["Lock the row","SELECT … FOR UPDATE locks the row, so Ben's request waits until Ana's transaction finishes.","u1>d","d",""],["Fail cleanly","Ben's request then sees 0 seats and gets a clear 'sold out'.","d>u2","u2","tickets sold=1"],["Or check while writing","Another way: UPDATE seats SET left = left − 1 WHERE left > 0. If no row changed, it was already gone.","u2>d d>u2","d",""]],"k":"When people change the same data at once, use locks or conditional updates so nobody overwrites anyone.","aws":"The same techniques work in RDS; DynamoDB offers conditional writes.","q":["Two buyers grab the last seat. What prevents overselling?",["Locking the row or a conditional update","A bigger server","A CDN","Caching the seat count"],0,"Only one change can win; the other sees the updated count."]},{"id":"constraints","t":"Constraints","s":"Rules the database enforces itself.","a":"A bouncer at the door checking every guest against the rules, so problems never get in.","n":"a:App:server:10:50:0;c:Constraints:lb:46:50:0;t:Orders table:db:86:50:0","st":[["Rules inside the database","Constraints are rules the database checks on every write, no matter which app sends it.","a>c c>t","c",""],["Foreign key","An order's customer_id must match a real customer. An order for customer 999 is rejected if 999 doesn't exist.","a>c","","rejected=customer_id 999","c"],["Check","CHECK (total >= 0) blocks negative totals.","a>c","c",""],["Unique","UNIQUE (email) stops two accounts sharing an email, even if both sign-ups arrive at the same moment.","a>c c>t","t",""],["Two layers","Validate in the app for friendly error messages, and in the database as the last line of defence.","a>c c>t","c t",""]],"k":"Constraints make the database itself reject bad data, whatever app, script or bug sends it.","aws":"Constraints are part of your schema in RDS or Aurora.","q":["Why add constraints if the app already checks input?",["Other apps, scripts and bugs can skip the app's checks","They make every query faster","They encrypt the data","They aren't needed"],0,"The database is the one place every write must pass through."]}]},{"t":"Keeping data safe","l":[{"id":"backups","t":"Backups and recovery","s":"Getting your data back after a mistake.","a":"Document version history: delete a paragraph by mistake and restore the version from a minute before.","n":"d:Database:db:12:50:0;s:Nightly snapshot:store:50:16:1;l:Change log:store:50:84:2;r:Restored DB:db:90:50:3","st":[["Things go wrong","Disks fail, but more often someone runs a DELETE without a WHERE and wipes a table.","","","rows deleted=all","d"],["Snapshots","A full copy of the database is saved every night.","d>s","s","snapshots kept=7 days"],["Change logs","Every change since the last snapshot is saved too, continuously.","d>l","l",""],["Point-in-time recovery","Restore last night's snapshot, then replay changes up to one minute before the mistake.","s>r l>r","r","restored to=14:04"],["Practise restoring","A backup you've never restored is a hope, not a plan. Test it regularly.","r>d","r",""]],"k":"Take regular snapshots, keep change logs, and practise restoring.","aws":"RDS takes automatic backups and supports point-in-time restore.","q":["Why practise restoring your backups?",["To be sure they work and you know the steps","Backups expire unless tested","It speeds up queries","There's no need"],0,"You find out a backup is broken when you need it, unless you test."]},{"id":"migrations","t":"Schema changes","s":"Changing tables safely while the app keeps running.","a":"Renovating a restaurant while it stays open: one section at a time, never closing the doors.","n":"dv:Developer:client:8:50:0;m:Migration files:doc:36:50:0;db:Database:db:66:50:0;ap:App:server:94:50:3","st":[["Changes as files","Each schema change is a small numbered file, like 0042_add_phone.sql, kept in Git with the code.","dv>m","m",""],["Run in order","A tool runs the files in order and records which are done, so every environment ends up the same.","m>db","db","applied=0001–0042"],["Big tables need care","Some changes lock a big table for minutes, and users would see errors while it runs.","m>db","","lock time=minutes","db"],["Expand, then contract","Add the new column first, ship code that writes both, copy over old rows, then remove the old column later.","m>db ap>db","db ap",""],["Always have a way back","Write a rollback, or make each step safe to leave in place.","m>db","m",""]],"k":"Treat schema changes like code: versioned files, run in order, in small safe steps.","aws":"The same migration tools work with RDS; try them first on a copy restored from a snapshot.","q":["You need to rename a busy column. What's safest?",["Add a new column, copy data, switch code, then drop the old one","Rename it directly at peak time","Delete and recreate the table","Edit the data files by hand"],0,"Small reversible steps keep the app working the whole time."]},{"id":"standby-replicas","t":"Standbys and replicas","s":"Copies that take over or share the load.","a":"A sous-chef who copies every move the head chef makes, ready to take over.","n":"a:App:server:10:50:0;p:Primary:db:50:50:0;s1:Sync standby:db:88:16:1;r1:Async replica:db:88:84:2","st":[["One primary","All writes go to the primary database.","a>p","p",""],["Synchronous standby","A synchronous standby confirms each write before the primary reports success. No data is lost if the primary fails, but writes are slightly slower.","p>s1 s1>p","s1","write time=+ a few ms"],["Asynchronous replica","An async replica receives changes a moment later. Writes stay fast and it can serve reads, but it may lag behind.","p>r1","r1","lag=~100 ms"],["The primary fails","The primary crashes.","a>p","","primary=down","p"],["Promote the standby","The synchronous standby becomes the new primary, and the app reconnects to it.","a>s1","s1","data lost=none"]],"k":"Synchronous copies protect every write; asynchronous replicas share reads but can lag.","aws":"RDS Multi-AZ keeps a synchronous standby; RDS read replicas are asynchronous.","q":["Which copy can take over with no lost writes?",["A synchronous standby","An asynchronous replica","A cache","A CDN edge"],0,"It confirmed every write before the primary reported success."]}]},{"t":"Beyond tables","l":[{"id":"key-value-documents","t":"Key–value and document databases","s":"Two popular alternatives to tables.","a":"A coat check (hand over a ticket, get your coat) versus a folder per customer holding all their papers.","n":"a:App:server:10:50:0;kv:Key–value store:cache:60:16:0;dc:Document store:db:60:84:2","st":[["Key–value","Store a value under a key and fetch it by that exact key. Very fast and simple: session:a81f → user 7.","a>kv kv>a","kv","lookup=~1 ms"],["Only by the key","You can't ask 'all sessions for users in Toronto' unless you planned a key for it in advance.","a>kv","","search by city=not possible","kv"],["Documents","A document database stores JSON-like documents. One order document can hold its items inside it.","a>dc","dc","order={ id, items: [ … ] }"],["Read in one go","Everything one screen needs often sits in one document, so reads are quick.","dc>a","dc",""],["Design for your questions","With these databases you plan the data around the questions you'll ask, instead of designing tables first.","a>dc a>kv","a",""]],"k":"Key–value stores fetch by key; document stores keep related data together. Design around your questions.","aws":"DynamoDB covers key–value and document needs; DocumentDB is compatible with MongoDB.","q":["What's the main limitation of a key–value store?",["You can only look things up by the key","It can't store text","It's always slow","It needs a CDN"],0,"Fast by key, but other questions need planning ahead."]},{"id":"oltp-olap","t":"Apps vs analytics","s":"Why reports get their own database.","a":"A cash register handles one sale at a time; the month-end report reads every sale at once.","n":"ap:Shop app:client:8:20:0;ot:App database:db:42:20:0;et:Copy job:worker:42:82:2;wh:Data warehouse:db:78:82:2;bi:Dashboard:client:78:20:1","st":[["Small, fast, many","An app database handles lots of tiny reads and writes: one order, one user, right now. This is called OLTP.","ap>ot ot>ap","ot","queries=thousands/s, each tiny"],["Big, slow, few","Analytics questions scan millions of rows, like revenue by region by month. This is OLAP, and running it on the app database slows the app down.","bi>ot","","app=slowed down","ot"],["Copy the data out","A job (ETL) copies data from the app database into a data warehouse, often every hour or every night.","ot>et et>wh","et wh",""],["Columns, not rows","Warehouses store data by column, so adding up one column reads only that column, not whole rows.","bi>wh wh>bi","wh","scan=1 column of 20"],["Each does its job","The app stays fast for customers, and analysts run big queries without getting in the way.","ap>ot bi>wh","ot wh",""]],"k":"Keep everyday app traffic (OLTP) and big analysis (OLAP) on separate systems built for each.","aws":"RDS or DynamoDB for the app, Glue for the copy job, and Redshift for the warehouse.","q":["Why not run big reports directly on the app database?",["Heavy scans would slow the app down for customers","It's against the rules","App databases can't add numbers","Warehouses are cheaper for everything"],0,"Separating them protects the app and speeds up analysis."]},{"id":"choosing-a-database","t":"Choosing a database","s":"Matching the database to the job.","a":"Picking a vehicle: a car for most trips, a truck for heavy loads, a scooter for quick hops.","n":"q:Your app:client:10:50:0;sq:SQL database:db:58:14:0;kv:Key–value store:cache:58:50:1;wh:Warehouse:db:58:86:2","st":[["Start with SQL","Relationships, transactions and flexible questions: a SQL database like PostgreSQL fits most apps.","q>sq","sq",""],["Huge, simple lookups","Billions of lookups by key at steady speed, like sessions or shopping carts: a key–value store.","q>kv","kv",""],["Big analysis","Reports over years of data: a warehouse.","q>wh","wh",""],["Mix as you grow","Real systems often use several: SQL for orders, a key–value store for sessions, a warehouse for reports.","q>sq q>kv sq>wh","sq kv wh",""],["Choose by your questions","Ask what you'll read and write most, how much data there is, and how correct it must be. The answers point to the database.","q>sq","q",""]],"k":"Default to SQL, and add other databases only when a specific need shows up.","aws":"RDS or Aurora for SQL, DynamoDB for key–value, Redshift for warehousing.","q":["You're building a new app with users, orders and payments. What's a sensible default?",["A SQL database like PostgreSQL","Only a cache","A data warehouse","Plain text files"],0,"SQL handles relationships and transactions, which most apps need."]}]}]}];
+const M=[];LV.forEach((v,vi)=>v.m.forEach(m=>{m.lv=vi;M.push(m)}));;
+const L=[];
+M.forEach((m,mi)=>m.l.forEach(l=>{
+ l.m=mi;
+ l.nodes=l.n.split(';').map(s=>{const[id,label,kind,x,y,at]=s.split(':');return{id,label,kind,x:+x,y:+y,at:+at||0}});
+ l.edges=new Set();l.st.forEach(s=>s[2].split(' ').filter(Boolean).forEach(f=>l.edges.add(f)));
+ L.push(l)}));
+const MC=['#2f6bff','#12a594','#e5a000','#8e4ec6','#e5484d','#0090ff','#d6409f','#3e9b4f','#6e56cf'];
+const K={client:"user",server:"server",db:"database",cache:"cache",store:"storage",queue:"queue",lb:"routing",service:"service",worker:"worker",dns:"lookup",cdn:"edge",net:"network",doc:"step",out:"result"};
+const KC={client:"#e5a000",server:"#12a594",db:"#8e4ec6",cache:"#0090ff",store:"#0090ff",queue:"#d6409f",lb:"#2f6bff",service:"#3e9b4f",worker:"#e5a000",dns:"#6e56cf",cdn:"#0090ff",net:"#5b6270",doc:"#5b6270",out:"#3e9b4f"};
+const G={
+"URL":["Uniform Resource Locator","A web address, like https://example.com/page."],
+"DNS":["Domain Name System","The internet's phone book. It turns names like example.com into IP addresses computers can connect to."],
+"IP":["Internet Protocol","The rules for addressing data on a network. An IP address is a computer's number, like 93.184.216.34."],
+"TTL":["Time To Live","How long a saved (cached) answer stays valid before it has to be fetched again."],
+"TCP":["Transmission Control Protocol","Sets up a reliable connection so data arrives complete and in the right order."],
+"TLS":["Transport Layer Security","Encrypts a connection so nobody in between can read or change the data. It's the S in HTTPS."],
+"HTTPS":["HyperText Transfer Protocol Secure","HTTP sent over an encrypted TLS connection. The padlock in your browser."],
+"HTTP":["HyperText Transfer Protocol","The language browsers and servers use to ask for and send web pages and data."],
+"HTML":["HyperText Markup Language","The code that gives a web page its structure: headings, paragraphs, links, images."],
+"CSS":["Cascading Style Sheets","The code that controls how a page looks: colours, fonts, spacing and layout."],
+"CPU":["Central Processing Unit","The chip that runs a computer's instructions. High CPU % means the machine is busy."],
+"DB":["Database","Software that stores data and answers questions (queries) about it."],
+"API":["Application Programming Interface","A set of rules for how one program asks another for data or actions, usually over HTTP."],
+"SQL":["Structured Query Language","The language used to read and change data in relational databases, e.g. SELECT * FROM orders."],
+"JWT":["JSON Web Token","A small signed piece of text that proves who you are, so the server can trust it without looking you up each time."],
+"JSON":["JavaScript Object Notation","A simple text format for data, like {\"name\": \"Ana\"}. Most APIs send and receive it."],
+"CDN":["Content Delivery Network","A network of servers around the world that keeps copies of files close to users."],
+"CI/CD":["Continuous Integration / Continuous Delivery","Automatically testing every code change, then automatically releasing it once it passes."],
+"CI":["Continuous Integration","Automatically building and testing the code every time someone pushes a change."],
+"AES":["Advanced Encryption Standard","A widely used way to encrypt data with a secret key. Anyone with the key can decrypt it."],
+"ID":["Identifier","A unique value, like a number or code, that points to exactly one thing."],
+"p50":["50th percentile (the median)","Half of requests are faster than this number, half are slower."],
+"p95":["95th percentile","95% of requests are faster than this. Only the slowest 5% take longer."],
+"p99":["99th percentile","Only the slowest 1% of requests take longer than this. A good measure of worst-case pain."],
+"Redis":["Remote Dictionary Server","A popular, very fast data store that keeps data in memory. Often used as a cache."],
+"Kafka":["","An open-source tool for event streams. It stores events in order and keeps them for days so services can read and replay them."],
+"B-tree":["Balanced tree","A sorted structure databases use for indexes, so finding a row takes a few steps instead of reading everything."],
+"WebSocket":["","A connection that stays open, so the server and browser can send each other messages at any time."],
+"base62":["","Writing numbers with 62 characters (a–z, A–Z, 0–9) so they come out short, like x7Kp2Qa."],
+"req/s":["Requests per second","How many requests a system receives or finishes every second."],
+"RAM":["Random Access Memory","A computer's short-term memory. Very fast, but wiped when the machine restarts."],
+"SSD":["Solid State Drive","Permanent storage with no moving parts. Slower than RAM, much faster than old spinning disks."],
+"REST":["Representational State Transfer","A common style for web APIs: resources in the path, actions as HTTP methods, usually JSON data."],
+"NoSQL":["Not only SQL","Databases that store data in shapes other than tables, such as documents or key–value pairs."],
+"GET":["","The HTTP method for reading something without changing it."],
+"POST":["","The HTTP method for creating something new, like placing an order."],
+"PUT":["","An HTTP method for replacing or updating something."],
+"PATCH":["","An HTTP method for changing part of something."],
+"DELETE":["","The HTTP method for removing something."],
+"EC2":["Elastic Compute Cloud","AWS's virtual servers. You rent a computer by the hour or second."],
+"S3":["Simple Storage Service","AWS storage for files of any size, from images to backups."],
+"RDS":["Relational Database Service","AWS runs a SQL database (like PostgreSQL or MySQL) for you, including backups and updates."],
+"SQS":["Simple Queue Service","AWS's message queue for background jobs."],
+"EBS":["Elastic Block Store","Virtual hard drives you attach to EC2 servers."],
+"SDK":["Software Development Kit","A ready-made library that makes calling a service from your code easier."],
+"SDKs":["Software Development Kits","Ready-made libraries that make calling a service from your code easier."],
+"JavaScript":["","The programming language that runs in web browsers and makes pages interactive."],
+"Lambda":["AWS Lambda","Run small pieces of code on AWS without managing a server; you pay only when it runs."],
+"CloudFront":["Amazon CloudFront","AWS's CDN: copies of your files on servers around the world."],
+"ElastiCache":["Amazon ElastiCache","AWS runs an in-memory cache (Redis or Memcached) for you."],
+"DynamoDB":["Amazon DynamoDB","AWS's main NoSQL database, built for fast lookups at very large scale."],
+"CloudWatch":["Amazon CloudWatch","AWS's tool for metrics, logs and alerts."],
+"Route 53":["Amazon Route 53","AWS's DNS service. The name is a nod to port 53, which DNS uses."],
+"Cognito":["Amazon Cognito","AWS's service for user sign-up, login and tokens."],
+"Aurora":["Amazon Aurora","AWS's own high-performance SQL database, compatible with MySQL and PostgreSQL."],
+"API Gateway":["Amazon API Gateway","AWS's service for publishing, securing and managing APIs."],
+"PostgreSQL":["","A popular free and open-source SQL database."],
+"MySQL":["","A popular open-source SQL database."],
+"AWS":["Amazon Web Services","Amazon's cloud: servers, databases, storage and hundreds of other services you rent by usage."],
+"ACID":["Atomic, Consistent, Isolated, Durable","The four promises a database transaction makes: all or nothing, rules hold, no half-done work is visible, and saved data stays saved."],
+"OLTP":["Online Transaction Processing","Everyday app work: many small, fast reads and writes, like placing one order."],
+"OLAP":["Online Analytical Processing","Big analysis: few, heavy queries that scan lots of rows, like revenue by region by month."],
+"ETL":["Extract, Transform, Load","Copying data out of one system, cleaning or reshaping it, and loading it into another, usually a warehouse."],
+"IAM":["Identity and Access Management","AWS's system for deciding who and what can do which actions on which resources."],
+"ECS":["Elastic Container Service","AWS's own service for running containers."],
+"EKS":["Elastic Kubernetes Service","AWS runs Kubernetes for you, to manage your containers."],
+"Kubernetes":["","Popular open-source software that runs, heals and scales containers across many machines."],
+"Fargate":["AWS Fargate","Runs your containers without you managing any servers."],
+"KMS":["Key Management Service","AWS's service for creating and controlling encryption keys."],
+"ACM":["AWS Certificate Manager","Issues and renews the TLS certificates that make HTTPS work."],
+"WAF":["Web Application Firewall","Filters web traffic to block common attacks before they reach your app."],
+"SNS":["Simple Notification Service","AWS pub/sub: publish a message once and deliver it to many subscribers."],
+"EventBridge":["Amazon EventBridge","AWS's event bus: routes events between services based on rules."],
+"MSK":["Managed Streaming for Apache Kafka","AWS runs Kafka for you."],
+"Glue":["AWS Glue","AWS's service for ETL jobs that move and reshape data."],
+"Redshift":["Amazon Redshift","AWS's data warehouse, built for big analysis queries."],
+"Athena":["Amazon Athena","Run SQL directly on files stored in S3, paying per query."],
+"DocumentDB":["Amazon DocumentDB","AWS's document database, compatible with MongoDB."],
+"MongoDB":["","A popular document database that stores JSON-like documents."],
+"NULL":["","A database's way of saying 'no value here'. It's different from zero or an empty string."],
+"NULLs":["","Empty values in a database. They're skipped by many functions, which can quietly change totals."],
+"EXPLAIN":["","A SQL command that shows the plan the database will use to run a query."],
+"KB":["Kilobyte","About a thousand bytes, roughly half a page of plain text."],
+"MB":["Megabyte","About a million bytes, roughly a short song as an MP3."],
+"Multi-AZ":["Multiple Availability Zones","An RDS setting that keeps a synchronous standby in a second data centre."],
+"Step Functions":["AWS Step Functions","Lets you chain AWS services into a workflow with retries and error handling."],
+"Performance Insights":["Amazon RDS Performance Insights","A dashboard showing which queries put the most load on your database."]};
+const GRE=new RegExp('(?<![\\w-])('+Object.keys(G).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&')).join('|')+')(?![\\w-])','g');
+const gloss=t=>{const seen=new Set();return esc(t).replace(GRE,k=>{if(seen.has(k))return k;seen.add(k);return`${k}<button class="ib" type="button" data-g="${k}" aria-label="What is ${k}?" aria-expanded="false">i</button>`})};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('sn-databases-done')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sn-databases-done',JSON.stringify([...done]))}catch(e){}};
+let cur=0,step=0,quizOpen=false,timers=[],lastW=0;
+
+let lvOpen={};
+try{const v=JSON.parse(localStorage.getItem('sn-databases-levels')||'null');if(v&&typeof v==='object')lvOpen=v}catch(e){}
+function list(){
+ const f=$('q').value.trim().toLowerCase();
+ let any=false;const curLv=M[L[cur].m].lv;
+ $('list').innerHTML=LV.map((v,vi)=>{
+  const mods=M.map((m,mi)=>{
+   if(m.lv!==vi)return'';
+   const ls=m.l.filter(l=>!f||(l.t+' '+l.s+' '+m.t).toLowerCase().includes(f));
+   if(!ls.length)return'';any=true;
+   return`<div class="mod"><h3><i style="background:${MC[mi%MC.length]}"></i>${esc(m.t)}</h3>${ls.map(l=>{const i=L.indexOf(l);return`<button class="les${done.has(l.id)?' done':''}" data-i="${i}" aria-current="${i===cur}"><b></b>${esc(l.t)}</button>`}).join('')}</div>`}).join('');
+  if(f&&!mods)return'';
+  const ll=L.filter(l=>M[l.m].lv===vi),dn=ll.filter(l=>done.has(l.id)).length;
+  const open=f||(lvOpen[vi]!==undefined?lvOpen[vi]:vi===curLv);
+  return`<details class="lv" data-lv="${vi}"${open?' open':''}><summary class="lvl"><h2>${esc(v.t)}</h2><span>${esc(v.s)} · ${dn} of ${ll.length} done</span></summary>${mods}</details>`;
+ }).join('')+(any?'':'<p class="empty">No lessons match that search.</p>');
+ $('progtxt').textContent=`${done.size} of ${L.length} lessons done`;
+ $('progbar').style.width=(done.size/L.length*100)+'%';
+}
+
+function wrapLabel(t,max){
+ if(t.length<=max||!t.includes(' '))return[t];
+ let best=null;
+ for(let i=0;i<t.length;i++)if(t[i]===' '){const a=t.slice(0,i),b=t.slice(i+1);const sc=Math.max(a.length,b.length);if(!best||sc<best[0])best=[sc,a,b]}
+ return[best[1],best[2]];
+}
+
+function draw(){
+ const l=L[cur],S=l.st[step],fig=$('fig'),svg=$('svg');
+ timers.forEach(clearTimeout);timers=[];
+ const W=fig.clientWidth;lastW=W;
+ const port=W<560;
+ const H=port?Math.max(480,Math.min(600,W*1.55)):Math.max(350,Math.min(520,W*0.52));
+ const nw=port?Math.min(118,(W-30)/3):Math.min(150,W*0.165),nh=port?70:74;
+ const fs=port?13:14,maxc=Math.floor(nw/(fs*0.56));
+ const px=nw/2+12,py=nh/2+16;
+ const pos=n=>port?[px+n.y/100*(W-2*px),py+n.x/100*(H-2*py)]:[px+n.x/100*(W-2*px),py+n.y/100*(H-2*py)];
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const vis=new Map(l.nodes.filter(n=>n.at<=step).map(n=>[n.id,n]));
+ const hot=new Set(S[3].split(' ').filter(Boolean)),bad=new Set((S[5]||'').split(' ').filter(Boolean));
+ const flows=S[2].split(' ').filter(Boolean).map(f=>f.split('>'));
+ const clip=(a,b,off)=>{
+  const[x1,y1]=pos(a),[x2,y2]=pos(b);const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+  const ox=-dy/len*off,oy=dx/len*off;
+  const t=Math.min((nw/2+4)/Math.abs(dx||1e-6),(nh/2+4)/Math.abs(dy||1e-6));
+  return[x1+dx*t+ox,y1+dy*t+oy,x2-dx*t+ox,y2-dy*t+oy];
+ };
+ let out=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#2f6bff"/></marker></defs>`;
+ const seen=new Set();
+ l.edges.forEach(e=>{const[a,b]=e.split('>');const k=[a,b].sort().join('|');if(seen.has(k)||!vis.has(a)||!vis.has(b))return;seen.add(k);const c=clip(vis.get(a),vis.get(b),0);out+=`<line class="ed" x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}"/>`});
+ const paths=[];
+ flows.forEach(([a,b])=>{if(!vis.has(a)||!vis.has(b))return;const off=l.edges.has(b+'>'+a)?6:0;const c=clip(vis.get(a),vis.get(b),off);paths.push(c);out+=`<line class="fl" x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}" marker-end="url(#ar)"/>`});
+ vis.forEach(n=>{
+  const[x,y]=pos(n),l0=x-nw/2,t0=y-nh/2,cls=bad.has(n.id)?'bad':hot.has(n.id)?'hot':'';
+  const top=n.kind==='db'?10:0;
+  let sh;
+  if(n.kind==='db')sh=`<path class="b" d="M${l0},${t0+9}v${nh-18}a${nw/2},9 0 0 0 ${nw},0v${-(nh-18)}z"/><ellipse class="b" cx="${x}" cy="${t0+9}" rx="${nw/2}" ry="9"/>`;
+  else if(n.kind==='queue')sh=`<rect class="b" x="${l0}" y="${t0}" width="${nw}" height="${nh}" rx="10"/>`+[1,2,3].map(i=>`<line class="slot" x1="${l0+nw-7*i-4}" y1="${t0+10}" x2="${l0+nw-7*i-4}" y2="${t0+24}"/>`).join('');
+  else sh=`<rect class="b" x="${l0}" y="${t0}" width="${nw}" height="${nh}" rx="${n.kind==='client'?nh/2.6:10}"/>`;
+  const kn=K[n.kind]||n.kind,kw=kn.length*13*0.55,ky=t0+19+top;
+  const kind=`<circle class="kd" cx="${x-kw/2-7}" cy="${ky}" r="3.5" fill="${KC[n.kind]||'#5b6270'}"/><text class="kind" x="${x+4}" y="${ky}" font-size="13">${esc(kn)}</text>`;
+  const lines=wrapLabel(n.label,maxc),lh=fs+2,ly=t0+top+19+(nh-top-19)/2-(lines.length-1)*lh/2;
+  const tx=lines.map((s,i)=>`<text class="lbl" x="${x}" y="${ly+i*lh}" font-size="${fs}">${esc(s)}</text>`).join('');
+  out+=`<g class="nd ${cls}">${sh}${kind}${tx}</g>`;
+ });
+ svg.innerHTML=out;
+ if(!reduce&&paths.length){
+  const run=()=>{paths.forEach((c,i)=>timers.push(setTimeout(()=>{
+   const ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'circle');p.setAttribute('r','6');p.setAttribute('class','pk');
+   const am=document.createElementNS(ns,'animateMotion');am.setAttribute('dur','0.6s');am.setAttribute('fill','freeze');am.setAttribute('begin','indefinite');am.setAttribute('path',`M${c[0]},${c[1]}L${c[2]},${c[3]}`);
+   p.appendChild(am);svg.appendChild(p);try{am.beginElement()}catch(e){}
+   timers.push(setTimeout(()=>p.remove(),650));
+  },i*650)));timers.push(setTimeout(run,paths.length*650+1100))};
+  run();
+ }
+}
+
+function render(){
+ const l=L[cur],S=l.st[step];
+ hidePop();{const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;}$('title').innerHTML=gloss(l.t);$('sum').innerHTML=gloss(l.s);$('analogy').innerHTML='<span>Think of it like this</span>'+gloss(l.a);
+ $('stitle').textContent=S[0];$('stext').innerHTML=gloss(S[1]);
+ $('metrics').innerHTML=(S[4]||'').split('|').filter(Boolean).map(m=>{const[k,v]=m.split('=');return`<span><em>${gloss(k)}</em>${esc(v)}</span>`}).join('');
+ $('dots').innerHTML=l.st.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+ $('back').disabled=step===0&&cur===0;
+ const last=step===l.st.length-1;
+ $('next').textContent=!last?'Next':!quizOpen?'Check yourself':cur<L.length-1?'Next lesson':'Finish';
+ $('key').innerHTML=last?`<div class="key"><b>Key idea</b><p>${gloss(l.k)}</p><p class="aws"><span>On AWS</span>${gloss(l.aws)}</p></div>`:'';
+ $('quiz').innerHTML=quizOpen?quizHTML(l):'';
+ draw();list();
+}
+function quizHTML(l){return`<div class="quiz"><h4>${gloss(l.q[0])}</h4><div class="opts">${l.q[1].map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="why" aria-live="polite"></p></div>`}
+
+function go(i,s){const pl=L[cur]?M[L[cur].m].lv:-1;cur=i;{const nl=M[L[cur].m].lv;if(nl!==pl&&pl!==-1)lvOpen[nl]=true;}step=s||0;quizOpen=false;const id=L[cur].id;if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);render();document.body.classList.remove('navopen')}
+function next(){
+ const l=L[cur];
+ if(step<l.st.length-1){step++;render()}
+ else if(!quizOpen){quizOpen=true;render();$('quiz').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ else if(cur<L.length-1){done.add(l.id);save();go(cur+1);window.scrollTo({top:0})}
+ else{done.add(l.id);save();render()}
+}
+function back(){if(quizOpen){quizOpen=false;render()}else if(step>0){step--;render()}else if(cur>0){go(cur-1,L[cur-1].st.length-1)}}
+
+let popBtn=null;
+function hidePop(){const p=$('pop');if(p)p.hidden=true;if(popBtn)popBtn.setAttribute('aria-expanded','false');popBtn=null}
+function showPop(b){
+ const k=b.dataset.g,[full,desc]=G[k],p=$('pop');
+ p.innerHTML=`<b>${esc(k)}</b>${full?`<small>Full name: ${esc(full)}</small>`:'<small>Term</small>'}${esc(desc)}`;
+ p.hidden=false;const r=b.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+ let top=r.bottom+8;if(top+ph>innerHeight-8)top=Math.max(8,r.top-ph-8);
+ p.style.top=top+'px';p.style.left=Math.min(Math.max(12,r.left-24),innerWidth-pw-12)+'px';
+ popBtn=b;b.setAttribute('aria-expanded','true');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(b){e.stopPropagation();if(popBtn===b)hidePop();else{hidePop();showPop(b)}return}if(!e.target.closest('#pop'))hidePop()},true);
+addEventListener('scroll',hidePop,{passive:true});
+$('next').addEventListener('click',next);
+$('back').addEventListener('click',back);
+$('replay').addEventListener('click',()=>draw());
+$('navbtn').addEventListener('click',()=>document.body.classList.toggle('navopen'));
+$('q').addEventListener('input',list);
+$('list').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.lv')||$('q').value.trim())return;lvOpen[d.dataset.lv]=d.open;try{localStorage.setItem('sn-databases-levels',JSON.stringify(lvOpen))}catch(x){}},true);
+$('list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)go(+b.dataset.i)});
+$('quiz').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b)return;const l=L[cur],o=+b.dataset.o,ok=o===l.q[2];
+ b.classList.add(ok?'right':'wrong');
+ if(ok){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);done.add(l.id);save();list()}
+ $('why').innerHTML=ok?'Correct. '+gloss(l.q[3]):'Not quite, try another.';
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();return}if(e.target.matches('input'))return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')back()});
+const ro=new ResizeObserver(()=>{if($('fig').clientWidth!==lastW)draw()});ro.observe($('fig'));
+const fromHash=()=>{const i=L.findIndex(l=>l.id===location.hash.slice(1));if(i>=0&&i!==cur)go(i);};
+window.addEventListener('hashchange',fromHash);
+const start=L.findIndex(l=>l.id===location.hash.slice(1));
+go(start>=0?start:Math.max(0,L.findIndex(l=>!done.has(l.id))));
+}
+</script>
+</body>
+</html>

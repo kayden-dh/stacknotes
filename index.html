@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack Notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6bff%22/%3E%3Crect%20x%3D%226%22%20y%3D%2238%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.65%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2223%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.85%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2210%22%20width%3D%2218%22%20height%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2210%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2225%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, confident, beginner-friendly.
+   IDEA: a shelf of course notebooks, each named like a folder in a project.
+   PICTURE: a large animated mini-diagram showing the step-through format.
+   COLOUR and TYPE: near-white ground, ink text, electric blue accent; Space Grotesk + Inter.
+   LAYOUT: intro and picture on top, course list below; stacks on phones. */
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#e1e5ec;--ink:#14161b;--muted:#5b6270;--acc:#2f6bff;--ok:#2e9e6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;padding:20px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
+.top svg{width:36px;height:36px;flex:none}
+.top b{font:600 20px/1 "Space Grotesk",system-ui,sans-serif}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{margin:0 0 12px;font:600 clamp(34px,5vw,52px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0 0 20px;color:var(--muted);font-size:17px;max-width:46ch}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+.cta:hover{background:#2a2e37}
+.fig{position:relative;min-height:300px;border-radius:16px;border:1px solid var(--line);background:#fff radial-gradient(circle,#dfe3ea 1px,transparent 1.2px) 0 0/20px 20px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 14px "Inter",system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.shelf{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+.shelf h2{margin:0 0 14px;font:600 24px/1.2 "Space Grotesk",system-ui,sans-serif}
+.list{display:grid;gap:10px}
+.course{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:18px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-decoration:none}
+a.course:hover{border-color:var(--acc)}
+.course h3{margin:0;font:600 22px/1.2 "Space Grotesk",system-ui,sans-serif}
+.course h3 small{font:500 15px "Inter",system-ui,sans-serif;color:var(--muted);margin-left:8px}
+.path{display:block;font-size:13px;color:#8a91a0;margin-top:1px}
+.course p{margin:2px 0 0;color:var(--muted)}
+.tag{justify-self:end;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:#eef3ff;color:var(--acc)}
+.soon .tag{background:#f0f1f4;color:var(--muted)}
+.soon h3{color:var(--muted)}
+.bar{grid-column:1/-1;height:5px;border-radius:5px;background:#eef1f6;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}}
+@media(max-width:520px){.course{grid-template-columns:minmax(0,1fr)}.tag{justify-self:start}}
+</style>
+</head>
+<body>
+<div class="top">
+ <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6bff"/><polyline points="16,44 30,32 44,20" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 3"/><rect x="9" y="40" width="14" height="10" rx="2" fill="#fff" fill-opacity=".6"/><rect x="14" y="51" width="4" height="2" fill="#fff" fill-opacity=".6"/><rect x="23" y="26" width="14" height="13" rx="2" fill="#fff" fill-opacity=".85"/><line x1="26" y1="30" x2="34" y2="30" stroke="#2f6bff" stroke-width="1.5"/><line x1="26" y1="34" x2="34" y2="34" stroke="#2f6bff" stroke-width="1.5"/><rect x="38" y="13" width="15" height="12" fill="#fff"/><ellipse cx="45.5" cy="13" rx="7.5" ry="3" fill="#fff"/><ellipse cx="45.5" cy="25" rx="7.5" ry="3" fill="#fff"/><path d="M38,13 a7.5,3 0 0 0 15,0" fill="none" stroke="#2f6bff" stroke-width="1.2"/></svg>
+ <b>Stack Notes</b>
+</div>
+<section class="hero">
+ <div>
+  <h1>See how software works, one step at a time.</h1>
+  <p>Free, visual notes for beginners. Click through live diagrams, read one simple idea per step, then check yourself with a quick question.</p>
+  <a class="cta" href="system-design/index.html">Start System Design</a>
+ </div>
+ <div class="fig" id="fig" aria-label="A request moving from a browser to a server and a database"><svg id="svg"></svg></div>
+</section>
+<section class="shelf">
+ <h2>Courses</h2>
+ <div class="list" id="list"></div>
+</section>
+<script>
+{
+const C=[
+{name:"System Design",slug:"system-design",level:"Levels 1 and 2",d:"How apps fit together: clients, servers, APIs, databases, caches and queues, then bigger systems.",n:43,href:"system-design/index.html",key:"sn-system-design-done"},
+{name:"Databases",slug:"databases",level:"18 lessons",d:"Inside the database: how data is stored, queried with SQL, kept correct and kept safe.",n:18,href:"databases/index.html",key:"sn-databases-done"},
+{name:"Cloud on AWS",slug:"cloud-aws",d:"Hands-on labs: build the System Design pieces for real on AWS."},
+{name:"Code Basics",slug:"code-basics",d:"How code runs: variables, if/else, loops and functions, step by step."},
+{name:"Python",slug:"python",d:"Your first real language, from scripts to automating everyday data work."},
+{name:"Data Pipelines",slug:"data-pipelines",d:"How data moves from apps into warehouses and dashboards."}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const done=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').length}catch(e){return 0}};
+document.getElementById('list').innerHTML=C.map(c=>{
+ if(!c.href)return`<div class="course soon"><div><h3>${esc(c.name)}</h3><span class="path">/${esc(c.slug)}</span><p>${esc(c.d)}</p></div><span class="tag">Coming soon</span></div>`;
+ const k=done(c.key),pct=Math.round(k/c.n*100);
+ return`<a class="course" href="${c.href}"><div><h3>${esc(c.name)}<small>${esc(c.level)}</small></h3><span class="path">/${esc(c.slug)}</span><p>${esc(c.d)}</p></div><span class="tag">${k?`${k} of ${c.n} done`:`${c.n} lessons`}</span>${k?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</a>`}).join('');
+const fig=document.getElementById('fig'),svg=document.getElementById('svg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=[["Browser",.16,.5,"#e5a000"],["Server",.5,.5,"#12a594"],["Database",.84,.5,"#8e4ec6"]];
+let t0=performance.now();
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight,w=Math.min(130,W*.26),h=58;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const P=N.map(n=>[n[1]*W,n[2]*H]);
+ let o='';
+ for(let i=0;i<2;i++)o+=`<line x1="${P[i][0]+w/2}" y1="${P[i][1]}" x2="${P[i+1][0]-w/2}" y2="${P[i+1][1]}" stroke="#2f6bff" stroke-width="2.5"/>`;
+ const ph=((performance.now()-t0)/2400)%1,seg=Math.floor(ph*4),f=(ph*4)%1;
+ const lit=[0,1,2,1][seg];
+ N.forEach((n,i)=>{const[x,y]=P[i],on=i===lit;o+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="${on?'#2f6bff':'#fff'}" stroke="${on?'#1f4fd1':'#cdd3dd'}" stroke-width="1.5"/><circle cx="${x-w/2+16}" cy="${y}" r="4" fill="${on?'#fff':n[3]}"/><text x="${x+6}" y="${y}" fill="${on?'#fff':'#14161b'}">${n[0]}</text>`});
+ if(!reduce){const route=[[0,1],[1,2],[2,1],[1,0]][seg],a=P[route[0]],b=P[route[1]],dir=b[0]>a[0]?1:-1;
+  const x1=a[0]+dir*w/2,x2=b[0]-dir*w/2;o+=`<circle cx="${x1+(x2-x1)*f}" cy="${a[1]}" r="7" fill="#2f6bff" stroke="#fff" stroke-width="2.5"/>`}
+ svg.innerHTML=o;
+}
+draw();
+if(!reduce){const loop=()=>{draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+</script>
+</body>
+</html>
