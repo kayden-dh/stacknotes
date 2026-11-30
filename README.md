@@ -48,10 +48,3 @@ Each course is a single self-contained HTML file with no build step and no depen
 ## Run it locally
 
 Open `index.html` in a browser. That's it.
-
-## Deploy with GitHub Pages
-
-1. Push this folder to a GitHub repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then save.
-4. After a minute the site is live at `https://<your-username>.github.io/<repo-name>/`.
