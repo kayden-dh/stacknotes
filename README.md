@@ -25,13 +25,6 @@ Free, visual notes that explain how software works, one step at a time. Each les
 
 Progress is saved in your browser (no account needed).
 
-## How it's built
-
-- Plain HTML, CSS and JavaScript, with no framework and no build step
-- Each lesson is stored as data (parts, steps, quiz), and one engine draws every diagram from it as SVG
-- Progress is saved in the browser with `localStorage`
-- Hosted for free on GitHub Pages
-
 ## Project structure
 
 ```
