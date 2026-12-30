@@ -27,9 +27,8 @@ h1{margin:0 0 12px;font:600 clamp(34px,5vw,52px)/1.05 "Space Grotesk",system-ui,
 .hero p{margin:0 0 20px;color:var(--muted);font-size:17px;max-width:46ch}
 .cta{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
 .cta:hover{background:#2a2e37}
-.fig{position:relative;min-height:300px;border-radius:16px;border:1px solid var(--line);background:#fff radial-gradient(circle,#dfe3ea 1px,transparent 1.2px) 0 0/20px 20px;overflow:hidden}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:600 14px "Inter",system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.fig{border-radius:16px;border:1px solid #cddcfa;background:#e8f0ff;overflow:hidden}
+.fig svg{display:block;width:100%}
 .shelf{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 64px}
 .shelf h2{margin:0 0 14px;font:600 24px/1.2 "Space Grotesk",system-ui,sans-serif}
 .list{display:grid;gap:10px}
@@ -44,8 +43,20 @@ a.course:hover{border-color:var(--acc)}
 .soon h3{color:var(--muted)}
 .bar{grid-column:1/-1;height:5px;border-radius:5px;background:#eef1f6;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ok)}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.course{grid-template-columns:minmax(0,1fr)}.tag{justify-self:start}}
+.track{margin-bottom:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.track summary{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:18px 56px 18px 20px;cursor:pointer;list-style:none}
+.track summary::-webkit-details-marker{display:none}
+.track summary::after{content:"";position:absolute;right:26px;top:50%;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+.track[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+.track summary h3{margin:0;font:600 24px/1.2 "Space Grotesk",system-ui,sans-serif}
+.track summary p{grid-row:2;margin:2px 0 0;color:var(--muted)}
+.track summary span{grid-row:1/3;grid-column:2;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.track .list{padding:0 12px 12px}
+.track .course{background:var(--bg)}
+.track .soon .tag{background:#e6e8ed}
+@media(max-width:520px){.track summary span{display:none}}
 </style>
 </head>
 <body>
@@ -59,47 +70,38 @@ a.course:hover{border-color:var(--acc)}
   <p>Free, visual notes for beginners. Click through live diagrams, read one simple idea per step, then check yourself with a quick question.</p>
   <a class="cta" href="system-design/index.html">Start System Design</a>
  </div>
- <div class="fig" id="fig" aria-label="A request moving from a browser to a server and a database"><svg id="svg"></svg></div>
+ <div class="fig" id="fig" role="img" aria-label="A person sends a request to a server, which checks security, reads the database and answers"><svg id="svg"></svg></div>
 </section>
 <section class="shelf">
  <h2>Courses</h2>
- <div class="list" id="list"></div>
+ <div id="list"></div>
 </section>
+<script src="pictures.js"></script>
 <script>
 {
-const C=[
-{name:"System Design",slug:"system-design",level:"Levels 1 and 2",d:"How apps fit together: clients, servers, APIs, databases, caches and queues, then bigger systems.",n:43,href:"system-design/index.html",key:"sn-system-design-done"},
-{name:"Databases",slug:"databases",level:"18 lessons",d:"Inside the database: how data is stored, queried with SQL, kept correct and kept safe.",n:18,href:"databases/index.html",key:"sn-databases-done"},
+const T=[
+{name:"How systems work",d:"What happens behind the screen, from one click to a million users.",c:[
+{name:"System Design",slug:"system-design",level:"Levels 1 and 2",d:"How apps fit together: clients, servers, APIs, databases, caches and queues, then bigger systems.",n:43,ready:1},
+{name:"Databases",slug:"databases",d:"Inside the database: how data is stored, queried with SQL, kept correct and kept safe.",n:18,ready:1},
 {name:"Cloud on AWS",slug:"cloud-aws",d:"Hands-on labs: build the System Design pieces for real on AWS."},
-{name:"Code Basics",slug:"code-basics",d:"How code runs: variables, if/else, loops and functions, step by step."},
-{name:"Python",slug:"python",d:"Your first real language, from scripts to automating everyday data work."},
-{name:"Data Pipelines",slug:"data-pipelines",d:"How data moves from apps into warehouses and dashboards."}];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const done=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').length}catch(e){return 0}};
-document.getElementById('list').innerHTML=C.map(c=>{
- if(!c.href)return`<div class="course soon"><div><h3>${esc(c.name)}</h3><span class="path">/${esc(c.slug)}</span><p>${esc(c.d)}</p></div><span class="tag">Coming soon</span></div>`;
- const k=done(c.key),pct=Math.round(k/c.n*100);
- return`<a class="course" href="${c.href}"><div><h3>${esc(c.name)}<small>${esc(c.level)}</small></h3><span class="path">/${esc(c.slug)}</span><p>${esc(c.d)}</p></div><span class="tag">${k?`${k} of ${c.n} done`:`${c.n} lessons`}</span>${k?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</a>`}).join('');
-const fig=document.getElementById('fig'),svg=document.getElementById('svg');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const N=[["Browser",.16,.5,"#e5a000"],["Server",.5,.5,"#12a594"],["Database",.84,.5,"#8e4ec6"]];
-let t0=performance.now();
-function draw(){
- const W=fig.clientWidth,H=fig.clientHeight,w=Math.min(130,W*.26),h=58;
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const P=N.map(n=>[n[1]*W,n[2]*H]);
- let o='';
- for(let i=0;i<2;i++)o+=`<line x1="${P[i][0]+w/2}" y1="${P[i][1]}" x2="${P[i+1][0]-w/2}" y2="${P[i+1][1]}" stroke="#2f6bff" stroke-width="2.5"/>`;
- const ph=((performance.now()-t0)/2400)%1,seg=Math.floor(ph*4),f=(ph*4)%1;
- const lit=[0,1,2,1][seg];
- N.forEach((n,i)=>{const[x,y]=P[i],on=i===lit;o+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="${on?'#2f6bff':'#fff'}" stroke="${on?'#1f4fd1':'#cdd3dd'}" stroke-width="1.5"/><circle cx="${x-w/2+16}" cy="${y}" r="4" fill="${on?'#fff':n[3]}"/><text x="${x+6}" y="${y}" fill="${on?'#fff':'#14161b'}">${n[0]}</text>`});
- if(!reduce){const route=[[0,1],[1,2],[2,1],[1,0]][seg],a=P[route[0]],b=P[route[1]],dir=b[0]>a[0]?1:-1;
-  const x1=a[0]+dir*w/2,x2=b[0]-dir*w/2;o+=`<circle cx="${x1+(x2-x1)*f}" cy="${a[1]}" r="7" fill="#2f6bff" stroke="#fff" stroke-width="2.5"/>`}
- svg.innerHTML=o;
-}
-draw();
-if(!reduce){const loop=()=>{draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-const ro=new ResizeObserver(draw);ro.observe(fig);
+{name:"Data Pipelines",slug:"data-pipelines",d:"How data moves from apps into warehouses and dashboards."}]},
+{name:"Security",d:"How all of it is kept safe, and what goes wrong when it isn't.",c:[
+{name:"Cybersecurity",slug:"cybersecurity",level:"Level 1, first module",d:"The locks behind everyday life: who might be listening, how attacks work, and what stops them.",n:5,ready:1}]}];
+const $=i=>document.getElementById(i);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const open=read('sn-tracks',{});
+const card=c=>{
+ if(!c.ready)return`<div class="course soon"><div><h3>${c.name}</h3><span class="path">/${c.slug}</span><p>${c.d}</p></div><span class="tag">Coming soon</span></div>`;
+ const k=read(`sn-${c.slug}-done`,[]).length;
+ return`<a class="course" href="${c.slug}/index.html"><div><h3>${c.name}${c.level?`<small>${c.level}</small>`:''}</h3><span class="path">/${c.slug}</span><p>${c.d}</p></div><span class="tag">${k?`${k} of ${c.n} done`:`${c.n} lessons`}</span>${k?`<div class="bar"><i style="width:${Math.round(k/c.n*100)}%"></i></div>`:''}</a>`};
+$('list').innerHTML=T.map((t,i)=>`<details class="track" data-i="${i}"${open[i]===false?'':' open'}><summary><h3>${t.name}</h3><p>${t.d}</p><span>${t.c.length} course${t.c.length>1?'s':''}</span></summary><div class="list">${t.c.map(card).join('')}</div></details>`).join('');
+$('list').addEventListener('toggle',e=>{open[e.target.dataset.i]=e.target.open;try{localStorage.setItem('sn-tracks',JSON.stringify(open))}catch(x){}},true);
+/* the picture at the top: one request, there and back */
+const cast=newCast(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nodes={u:['You','person','nw'],s:['Server','server','c'],l:['Security','shield','ne'],d:['Database','database','se']};
+let stop=()=>{},w=0;
+const draw=()=>{w=$('fig').clientWidth;stop();stop=renderScene($('svg'),w,nodes,0,{f:'u>s s>l l>s# s>d d>s* s>u*',say:{u:'What happens when I click?'}},cast,reduce)};
+draw();const ro=new ResizeObserver(()=>{if($('fig').clientWidth!==w)draw()});ro.observe($('fig'));
 }
 </script>
 </body>

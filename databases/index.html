@@ -365,7 +365,7 @@ function render(){
  $('quiz').innerHTML=quizOpen?quizHTML(l):'';
  draw();list();
 }
-function quizHTML(l){return`<div class="quiz"><h4>${gloss(l.q[0])}</h4><div class="opts">${l.q[1].map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="why" aria-live="polite"></p></div>`}
+function quizHTML(l){return`<div class="quiz"><h4>${gloss(l.q[0])}</h4><div class="opts">${l.q[1].map((o,i)=>[Math.random(),`<button class="opt" data-o="${i}">${esc(o)}</button>`]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</div><p class="why" id="why" aria-live="polite"></p></div>`}
 
 function go(i,s){const pl=L[cur]?M[L[cur].m].lv:-1;cur=i;{const nl=M[L[cur].m].lv;if(nl!==pl&&pl!==-1)lvOpen[nl]=true;}step=s||0;quizOpen=false;const id=L[cur].id;if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);render();document.body.classList.remove('navopen')}
 function next(){

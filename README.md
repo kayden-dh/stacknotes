@@ -6,14 +6,13 @@ Free, visual notes that explain how software works, one step at a time. Each les
 
 ## Courses
 
-| Course | Address | Status |
-|---|---|---|
-| System Design | `/system-design` | Level 1: 24 lessons · Level 2: 19 lessons |
-| Databases | `/databases` | 18 lessons |
-| Cloud on AWS | `/cloud-aws` | Coming soon |
-| Code Basics | `/code-basics` | Coming soon |
-| Python | `/python` | Coming soon |
-| Data Pipelines | `/data-pipelines` | Coming soon |
+| Track | Course | Address | Status |
+|---|---|---|---|
+| How systems work | System Design | `/system-design` | Level 1: 24 lessons · Level 2: 19 lessons |
+| How systems work | Databases | `/databases` | 18 lessons |
+| How systems work | Cloud on AWS | `/cloud-aws` | Coming soon |
+| How systems work | Data Pipelines | `/data-pipelines` | Coming soon |
+| Security | Cybersecurity | `/cybersecurity` | Level 1, first module: 5 lessons |
 
 ## What's in each lesson
 
