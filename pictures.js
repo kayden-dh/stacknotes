@@ -84,22 +84,28 @@ const MOVES={'':[envelope('#fff','#2f6bff')],'*':[parcel(0,0,2,1.1)],
  '!':[envelope('#ffb3bd','#c4363b')+`<g transform="translate(9 -9)"><circle r="6.500" fill="#e5484d" stroke="${INK}" stroke-width="1.300"/><path d="M0,-3.500V.5M0,3V3.100" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`,1]};
 MOVES['?']=[MOVES[''][0],1];MOVES['%']=[MOVES['#'][0],1];
 const MARK={ok:['#2e9e6b','M-5,0L-1.500,4L5.500,-4'],no:['#e5484d','M-4,-4L4,4M4,-4L-4,4'],lock:['#2f6bff','M-4,-.5H4V5H-4ZM-2.500,-.5V-3A2.500,2.500 0 0 1 2.500,-3V-.5']};
-const SPOT={nw:[-1,-1],ne:[1,-1],c:[0,0],sw:[-1,1],se:[1,1]};
+const SPOT={nw:[0,0],ne:[2,0],c:[1,1],sw:[0,2],se:[2,2]};
 const textW=document.createElement('canvas').getContext('2d');
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* Draw one step of a lesson. nodes = {id:[label,piece,spot,first step,red road?]}, st = {f,say,hot,bad,mark,as}.
-   Every spot joins the middle by a road. Returns a function that stops the movement. */
-function renderScene(svg,W,nodes,step,st,cast,still){
- const ph=W<600,k=ph?.8:Math.min(1.12,W/640),fs=ph?13:15,vis=Object.entries(nodes).filter(([,n])=>(n[3]||0)<=step).map(([id,n])=>{const as=(st.as||{})[id]||[];return{id,label:as[0]||n[0],art:as[1]||n[1],spot:n[2],tap:n[4]}});
- const dx=Math.min(275,W/2-(ph?62:100)),dy=ph?104:dx*.577,cy=(ph?172:158)*k+dy,H=Math.round(cy+dy+50*k+42);
+   A spot is a name or [column,row]. roads = ['a>b', …]; without it every spot joins the middle one.
+   Returns a function that stops the movement. */
+function renderScene(svg,W,nodes,step,st,cast,still,roads){
+ const ph=W<600,fs=ph?13:15,vis=Object.entries(nodes).filter(([,n])=>(n[3]||0)<=step).map(([id,n])=>{const as=(st.as||{})[id]||[];return{id,label:as[0]||n[0],art:as[1]||n[1],spot:n[2],tap:n[4]}});
+ const all=Object.values(nodes).map(n=>({p:SPOT[n[2]]||n[2],t:TALL[n[1]]||90}));let cs=Math.max(...all.map(n=>n.p[0])),rs=Math.max(...all.map(n=>n.p[1]));
+ const flip=ph&&cs>rs;if(flip)[cs,rs]=[rs,cs];const pos=p=>flip?[p[1],p[0]]:p;
+ const dx=Math.min(ph?170:275,(W-(ph?124:200))/cs),near=ph?Math.min(2,...all.flatMap((a,i)=>all.slice(i+1).filter(b=>pos(a.p)[0]===pos(b.p)[0]).map(b=>Math.abs(pos(a.p)[1]-pos(b.p)[1])))):2,dy=ph?Math.max(104,182/near):Math.min(dx*.577,320/rs),k=ph?Math.min(.8,dx/110):Math.min(1.12,W/640,dx/165);
+ const topY=Math.max(...all.map(n=>n.t*k+(ph?46:52)-pos(n.p)[1]*dy)),H=Math.round(topY+rs*dy+50*k+42),x0=(W-cs*dx)/2;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
- const by=Object.fromEntries(vis.map(v=>[v.id,v])),at=v=>[W/2+SPOT[v.spot][0]*dx,cy+SPOT[v.spot][1]*dy];
+ const by=Object.fromEntries(vis.map(v=>[v.id,v])),at=v=>{const[c,r]=pos(SPOT[v.spot]||v.spot);return[x0+c*dx,topY+r*dy]};
  const has=(s,id)=>(s||'').split(' ').includes(id),mid=vis.find(v=>v.spot==='c');
  let o=`<defs>${[['sb','#2f6bff'],['sr','#e5484d']].map(([i,c])=>`<marker id="${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1,1L9,5L1,9z" fill="${c}"/></marker>`).join('')}</defs>`;
  const m=dy/dx;let g='';for(let q=-Math.ceil(W*m);q<H+W*m;q+=ph?26:36)g+=`M0,${q}L${W},${q+W*m}M0,${q}L${W},${q-W*m}`;
  o+=`<path d="${g}" stroke="#d3e0fb" fill="none"/>`;
- vis.forEach(v=>{if(v===mid||!mid)return;const[x1,y1]=at(v),[x2,y2]=at(mid),d=`M${x1},${y1}L${x2},${y2}`;o+=v.tap?`<path d="${d}" stroke="#f3a3aa" stroke-width="${4*k}" stroke-dasharray="${9*k} ${8*k}"/>`:`<path d="${d}" stroke="#b9cdf6" stroke-width="${22*k}"/><path d="${d}" stroke="#fff" stroke-width="${18*k}"/>`});
+ const joins=roads?roads.map(r=>r.split('>')).filter(([a,b])=>by[a]&&by[b]).map(([a,b])=>[by[a],by[b]]):mid?vis.filter(v=>v!==mid).map(v=>[v,mid]):[];
+ joins.forEach(([v,w])=>{const[x1,y1]=at(v),[x2,y2]=at(w),d=`M${x1},${y1}L${x2},${y2}`;o+=v.tap?`<path d="${d}" stroke="#f3a3aa" stroke-width="${4*k}" stroke-dasharray="${9*k} ${8*k}"/>`:`<path d="${d}" stroke="#b9cdf6" stroke-width="${22*k}"/>`});
+ joins.forEach(([v,w])=>{const[x1,y1]=at(v),[x2,y2]=at(w);if(!v.tap)o+=`<path d="M${x1},${y1}L${x2},${y2}" stroke="#fff" stroke-width="${18*k}"/>`});
  const flows=(st.f||'').split(' ').filter(Boolean).map(f=>{const kind=/[a-z0-9]$/i.test(f)?'':f.slice(-1),[a,b]=(kind?f.slice(0,-1):f).split('>'),[x1,y1]=at(by[a]),[x2,y2]=at(by[b]),X=x2-x1,Y=y2-y1,n=Math.hypot(X,Y),c=Math.min(.36,58*k/n),ox=-Y/n*4.5*k,oy=X/n*4.5*k;return{kind,c:[x1+X*c+ox,y1+Y*c+oy,x2-X*c+ox,y2-Y*c+oy]}});
  flows.forEach(({c,kind})=>{const r=MOVES[kind][1];o+=`<path d="M${c[0]},${c[1]}L${c[2]},${c[3]}" stroke="${r?'#e5484d':'#2f6bff'}" stroke-width="2.500" marker-end="url(#${r?'sr':'sb'})"/>`});
  let top='',who=0;const faces={};Object.keys(nodes).forEach(id=>{if(nodes[id][1]==='person')faces[id]=cast[who++%cast.length]});
@@ -121,3 +127,16 @@ function renderScene(svg,W,nodes,step,st,cast,still){
 function newCast(){let last=-1;try{last=+(localStorage.getItem('sn-face')??-1)}catch(e){}
  const a=PEOPLE.map((p,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  if(a[0]===last)a.push(a.shift());try{localStorage.setItem('sn-face',a[0])}catch(e){}return a.map(i=>PEOPLE[i])}
+
+/* ---- pieces for System Design and Databases ---- */
+A.cachefull=()=>A.cache(1);A.ana=()=>adult(P2);A.ben=()=>adult(P1);
+A.service=()=>box(-24,-24,0,48,48,40,['#d8f5ea','#8fdcc0','#5fbf9f'])+onL(-24,24,40,re(6,7,36,26,'#fff',3,`stroke="${INK}" stroke-width="1.2"`)+re(6,7,36,7,'#2b9474',3)+re(11,19,16,3.5,'#8fdcc0',1.5)+re(11,25,25,3.5,'#d8f5ea',1.5))+onR(24,24,40,[0,1,2].map(i=>re(12,12+i*7,24,3,'#2b9474',1.5)).join(''));
+A.gear=()=>{const t=[0,45,90,135,180,225,270,315].map(a=>`<rect x="-5" y="-25" width="10" height="12" rx="1.500" transform="rotate(${a})"/>`).join(''),g=(f,x)=>`<g transform="translate(${x} -40)" fill="${f}" stroke="${INK}" stroke-width="1.500">${t}<circle r="18"/></g>`;return box(-24,-14,0,48,28,12,['#dfe7f5','#b3c0d8','#98a7c4'])+g('#e0a41f',5)+g('#ffc93f',0)+`<g transform="translate(0 -40)"><circle r="17.300" fill="#ffc93f"/><circle r="7" fill="#fff3df" stroke="${INK}" stroke-width="1.500"/></g>`};
+A.book=()=>box(-26,-20,0,52,40,5,['#1f4fd1','#1f4fd1','#163a9c'])+box(-24,-18,5,50,36,12,['#fff','#eef2fa','#d5deef'])+box(-26,-20,17,52,40,5,['#4d82ff','#2f6bff','#1f4fd1'])+onT(-26,-20,22,re(9,9,34,9,'#fff',2)+re(9,23,22,4,'#a9c5ff',2));
+A.globe=()=>cyl(0,15,7,'#dfe7f5','#98a7c4')+`<g transform="translate(0 -40)"><circle r="27" fill="#8fd0ff" stroke="${INK}" stroke-width="1.500"/><path d="M-20,-10Q-14,-22 -4,-20Q2,-14 -5,-9Q-10,-2 -17,-3ZM4,2Q14,-3 20,3Q18,14 9,18Q3,12 4,2ZM8,-20Q16,-16 19,-9L11,-10Z" fill="#3fbf97"/><path d="M0,-27Q-15,0 0,27M0,-27Q15,0 0,27M-27,0H27" fill="none" stroke="${INK}" stroke-width="1" opacity=".45"/><path d="M-17,-13Q-12,-20 -5,-22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>`;
+A.doc=()=>box(-22,-4,0,44,8,62,['#c98f4a','#e3ad69','#b97f3c'])+onL(-22,4,62,re(4,7,36,50,'#fff',2,`stroke="${INK}" stroke-width="1"`)+re(14,2,16,8,'#8d9bbb',2,`stroke="${INK}" stroke-width="1.2"`)+[0,1,2,3].map(i=>re(9,17+i*9,5,5,i<2?'#3fbf97':'#c6d6f7',1)+re(17,18+i*9,18,3,'#a9b8d6',1.5)).join(''));
+A.drive=()=>[0,1].map(i=>box(-27,-22,i*24,54,44,20,['#dfe7f5','#b3c0d8','#8d9bbb'])+onL(-27,22,i*24+20,re(6,6,28,8,'#56607a',2)+`<circle cx="44" cy="10" r="2.800" fill="#5fe3a1" stroke="${INK}" stroke-width=".8"/>`)).join('');
+A.sheet=()=>box(-29,-4,0,58,8,58,['#dfe7f5','#fff','#b3c0d8'])+onL(-29,4,58,re(3,4,52,11,'#2f6bff',1.5)+[0,1,2,3].map(r=>[0,1,2].map(c=>re(4+c*17.5,19+r*9.5,15,6.5,r===1?'#bcd2ff':'#e8eefb',1)).join('')).join(''));
+A.chart=()=>box(-30,-4,0,60,8,56,['#dfe7f5','#fff','#b3c0d8'])+onL(-30,4,56,[[7,16,'#8fdcc0'],[19,25,'#ffd166'],[31,20,'#ff8f5a'],[43,36,'#2f6bff']].map(([x,h,c])=>re(x,48-h,9,h,c,1.5,`stroke="${INK}" stroke-width="1"`)).join('')+re(5,48,50,2,INK,1));
+A.parcels=()=>parcel(-14,14,0,1.35)+parcel(14,14,0,1.35)+parcel(0,0,19,1.35);
+Object.assign(TALL,{cachefull:72,ana:118,ben:118,service:76,gear:76,book:56,globe:78,doc:82,drive:78,sheet:80,chart:80,parcels:66});
