@@ -158,6 +158,12 @@ details.analogy{margin:0;padding:0;max-width:none}
 }
 @media(min-width:1100px) and (max-height:830px){.last .analogy{display:none}}
 @media(min-width:1100px) and (max-height:740px){.sum{display:none}main h2{margin-bottom:10px}.panel{padding:14px}.body{gap:10px}.say h4{font-size:20px}.say p,.key p{font-size:16px;line-height:1.5}.key{padding:12px 14px}.opt{padding:7px 12px;min-height:44px}}
+.mod>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:4px 30px 4px 0;position:relative;border-radius:8px;cursor:pointer;list-style:none}
+.mod>summary::-webkit-details-marker{display:none}.mod>summary:hover{background:var(--soft)}.mod>summary h3{margin:0 0 0 6px}
+.mod>summary>span{font-size:13px;color:var(--muted)}.mod>summary b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px}
+.mod>summary::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+.mod[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+details.mod{margin-top:4px}details.mod[open]{margin-bottom:10px}.mod.full:not([open]) h3{color:var(--muted)}
 .les.extra{color:var(--acc);font-weight:600}.les.extra b{border-radius:5px}
 .qn{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -333,6 +339,7 @@ try{done=new Set(JSON.parse(localStorage.getItem('sn-system-design-done')||'[]')
 const save=()=>{try{localStorage.setItem('sn-system-design-done',JSON.stringify([...done]))}catch(e){}};
 let cur=0,step=0,quizOpen=false,timers=[],lastW=0;
 
+const folds={};let shown=-1;
 let lvOpen={};
 try{const v=JSON.parse(localStorage.getItem('sn-system-design-levels')||'null');if(v&&typeof v==='object')lvOpen=v}catch(e){}
 function list(){
@@ -341,15 +348,18 @@ function list(){
  $('list').innerHTML=LV.map((v,vi)=>{
   const mods=M.map((m,mi)=>{
    if(m.lv!==vi)return'';
-   const ls=m.l.filter(l=>!f||(l.t+' '+l.s+' '+m.t).toLowerCase().includes(f));
+   const ls=m.l.filter(l=>!f||(l.t+' '+l.s+' '+m.t+' '+(l.k||'')).toLowerCase().includes(f));
    if(!ls.length)return'';any=true;
-   return`<div class="mod"><h3><i style="background:${MC[mi%MC.length]}"></i>${esc(m.t)}</h3>${ls.map(l=>{const i=L.indexOf(l);return`<button class="les${done.has(l.id)?' done':''}${l.q?'':' extra'}" data-i="${i}" aria-current="${i===cur}"><b></b>${esc(l.t)}</button>`}).join('')}</div>`}).join('');
+   const all=m.l.every(l=>done.has(l.id)),here=L[cur].m===mi,state=all+'|'+here,pick=folds[mi],open=f||(pick&&pick.s===state?pick.o:!all||here),les=m.l.filter(l=>l.q);
+   return`<details class="mod${all?' full':''}" data-m="${mi}" data-s="${state}"${open?' open':''}><summary><h3><i style="background:${MC[mi%MC.length]}"></i>${esc(m.t)}</h3><span>${all?'<b aria-label="Finished">✓</b>':les.filter(l=>done.has(l.id)).length+'/'+les.length}</span></summary>${ls.map(l=>{const i=L.indexOf(l);return`<button class="les${done.has(l.id)?' done':''}${l.q?'':' extra'}" data-i="${i}" aria-current="${i===cur}"><b></b>${esc(l.t)}</button>`}).join('')}</details>`}).join('');
   if(f&&!mods)return'';
   const ll=L.filter(l=>l.q&&M[l.m].lv===vi),dn=ll.filter(l=>done.has(l.id)).length;
   const open=f||(lvOpen[vi]!==undefined?lvOpen[vi]:vi===curLv);
   return`<details class="lv" data-lv="${vi}"${open?' open':''}><summary class="lvl"><h2>${esc(v.t)}</h2><span>${esc(v.s)} · ${dn} of ${ll.length} done</span></summary>${mods}</details>`;
  }).join('')+(any?'':'<p class="empty">No lessons match that search.</p>');
- const real=L.filter(l=>l.q),dn=real.filter(l=>done.has(l.id)).length;$('progtxt').textContent=`${dn} of ${real.length} lessons done`;
+ const real=L.filter(l=>l.q),dn=real.filter(l=>done.has(l.id)).length;/* keep the current lesson in view in the menu */
+ if(shown!==cur){shown=cur;const a=$('side'),b=a.querySelector('.les[aria-current=true]');if(b&&b.offsetParent){const x=b.getBoundingClientRect(),y=a.getBoundingClientRect();if(x.top<y.top+8||x.bottom>y.bottom-8)a.scrollTop+=x.top-y.top-y.height/2}}
+ $('progtxt').textContent=`${dn} of ${real.length} lessons done`;
  $('progbar').style.width=(dn/real.length*100)+'%';
 }
 
@@ -439,7 +449,7 @@ $('replay').addEventListener('click',()=>draw());
 $('navbtn').addEventListener('click',()=>document.body.classList.toggle('navopen'));
 $('q').addEventListener('input',list);
 $('list').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.lv')||$('q').value.trim())return;lvOpen[d.dataset.lv]=d.open;try{localStorage.setItem('sn-system-design-levels',JSON.stringify(lvOpen))}catch(x){}},true);
-$('list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)go(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const h=e.target.closest('.mod>summary');if(h){const d=h.parentNode;folds[d.dataset.m]={s:d.dataset.s,o:!d.open};return}const b=e.target.closest('.les');if(b)go(+b.dataset.i)});
 $('quiz').addEventListener('click',e=>{
  const b=e.target.closest('.opt');if(!b)return;const l=L[cur],o=+b.dataset.o,ok=o===l.q[2];
  b.classList.add(ok?'right':'wrong');
