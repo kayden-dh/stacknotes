@@ -8,7 +8,7 @@ Free, visual notes that explain how software works, one step at a time. Each les
 
 | Track | Course | Address | Status |
 |---|---|---|---|
-| How systems work | System Design | `/system-design` | Level 1: 24 lessons · Level 2: 19 lessons |
+| How systems work | System Design | `/system-design` | Level 1: 25 lessons · Level 2: 19 lessons |
 | How systems work | Databases | `/databases` | 18 lessons |
 | How systems work | Cloud on AWS | `/cloud-aws` | Coming soon |
 | How systems work | Data Pipelines | `/data-pipelines` | Coming soon |
