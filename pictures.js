@@ -90,13 +90,16 @@ const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 
 /* Draw one step of a lesson. nodes = {id:[label,piece,spot,first step,red road?]}, st = {f,say,hot,bad,mark,as}.
    A spot is a name or [column,row]. roads = ['a>b', …]; without it every spot joins the middle one.
+   room = the height to fill; without it the picture takes the height it needs.
    Returns a function that stops the movement. */
-function renderScene(svg,W,nodes,step,st,cast,still,roads){
+function renderScene(svg,W,nodes,step,st,cast,still,roads,room){
  const ph=W<600,fs=ph?13:15,vis=Object.entries(nodes).filter(([,n])=>(n[3]||0)<=step).map(([id,n])=>{const as=(st.as||{})[id]||[];return{id,label:as[0]||n[0],art:as[1]||n[1],spot:n[2],tap:n[4]}});
  const all=Object.values(nodes).map(n=>({p:SPOT[n[2]]||n[2],t:TALL[n[1]]||90}));let cs=Math.max(...all.map(n=>n.p[0])),rs=Math.max(...all.map(n=>n.p[1]));
- const flip=ph&&cs>rs;if(flip)[cs,rs]=[rs,cs];const pos=p=>flip?[p[1],p[0]]:p;
- const dx=Math.min(ph?170:275,(W-(ph?124:200))/cs),near=ph?Math.min(2,...all.flatMap((a,i)=>all.slice(i+1).filter(b=>pos(a.p)[0]===pos(b.p)[0]).map(b=>Math.abs(pos(a.p)[1]-pos(b.p)[1])))):2,dy=ph?Math.max(104,182/near):Math.min(dx*.577,320/rs),k=ph?Math.min(.8,dx/110):Math.min(1.12,W/640,dx/165);
- const topY=Math.max(...all.map(n=>n.t*k+(ph?46:52)-pos(n.p)[1]*dy)),H=Math.round(topY+rs*dy+50*k+42),x0=(W-cs*dx)/2;
+ const flip=ph&&cs>rs&&!room;if(flip)[cs,rs]=[rs,cs];const pos=p=>flip?[p[1],p[0]]:p;
+ let dx=Math.min(ph?170:275,(W-(ph?124:200))/cs),near=ph?Math.min(2,...all.flatMap((a,i)=>all.slice(i+1).filter(b=>pos(a.p)[0]===pos(b.p)[0]).map(b=>Math.abs(pos(a.p)[1]-pos(b.p)[1])))):2,dy=ph?Math.max(104,182/near):Math.min(dx*.577,320/rs),k=ph?Math.min(.8,dx/110):Math.min(1.12,W/640,dx/165);
+ let topY,H;const fit=()=>{topY=Math.max(...all.map(n=>n.t*k+(ph?46:52)-pos(n.p)[1]*dy));H=Math.round(topY+rs*dy+50*k+42)};fit();
+ if(room){for(let i=0;i<30&&H>room;i++){dx*=.985;dy*=.985;k*=.96;fit()}while(H<room-4&&dy<122&&dy<dx*.95){dy+=2;fit()}if(H>room)H=room;if(H<room){topY+=(room-H)/2;H=room}}
+ const x0=(W-cs*dx)/2;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
  const by=Object.fromEntries(vis.map(v=>[v.id,v])),at=v=>{const[c,r]=pos(SPOT[v.spot]||v.spot);return[x0+c*dx,topY+r*dy]};
  const has=(s,id)=>(s||'').split(' ').includes(id),mid=vis.find(v=>v.spot==='c');

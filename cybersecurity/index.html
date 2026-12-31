@@ -129,7 +129,30 @@ main h2{margin:4px 0 4px;font:600 clamp(28px,3.4vw,40px)/1.1 "Space Grotesk",sys
 .fig{background:#e8f0ff;border-color:#cddcfa}
 .metrics:empty{display:none}
 .plan{margin:22px 6px 0;font-weight:600;font-size:14px;color:var(--muted)}
-.extra .fig,.extra .metrics,.extra .narr,.extra #key,.extra #quiz,.extra .analogy{display:none}
+.extra .stage{display:none}
+header{padding:12px max(2vw,16px)}header h1{font-size:26px}header p{display:none}.brand svg{width:40px;height:40px}.home{margin:0}
+.panel{margin-top:14px}
+.body{display:flex;flex-direction:column;gap:14px}.body>*{margin:0;flex:none}.body>:empty{display:none}n-b,.btn{white-space:nowrap}
+.say h4{margin:0 0 6px;font:600 22px/1.25 "Space Grotesk",system-ui,sans-serif}.say p{margin:0;font-size:17px;max-width:60ch}
+.asking .analogy,.asking .say,.asking .metrics,.asking #key{display:none}
+.quiz{margin-top:0}.key{margin-top:0}
+.dots{flex:1 0 100%;padding:0}.dots i{flex:1;width:auto}
+.ctrl .go{flex:1}
+@media(max-width:1099px){body:not(.first) .analogy{display:none}
+ .ctrl{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}}
+@media(min-width:1100px){
+ .wrap{max-width:1760px;grid-template-columns:270px minmax(0,1fr)}
+ main{padding:14px 24px 20px}main h2{margin:0;font-size:32px}.sum{margin-bottom:12px}
+ .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,440px);gap:18px}
+ .panel{display:flex;flex-direction:column;height:var(--room);margin:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+ aside{max-height:none;height:calc(100vh - var(--head,66px))}
+ .last .analogy{display:none}
+ .body{flex:1;overflow-y:auto;min-height:0}
+ .ctrl{padding-top:14px;border-top:1px solid var(--line)}
+ .panel .analogy{background:var(--bg)}.panel .btn{padding:8px 14px}
+ .panel .quiz{padding:0;border:0;background:none}
+}
+@media(min-width:1100px) and (max-height:740px){.sum{display:none}main h2{margin-bottom:10px}.panel{padding:14px}.body{gap:10px}.say h4{font-size:20px}.say p,.key p{font-size:16px;line-height:1.5}.key{padding:12px 14px}.opt{padding:7px 12px;min-height:44px}}
 .les.extra{color:var(--acc);font-weight:600}.les.extra b{border-radius:5px}
 .qn{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -164,25 +187,29 @@ main h2{margin:4px 0 4px;font:600 clamp(28px,3.4vw,40px)/1.1 "Space Grotesk",sys
   <div class="crumb" id="crumb"></div>
   <h2 id="title"></h2>
   <p class="sum" id="sum"></p>
-  <p class="analogy" id="analogy"></p>
   <div id="rev" hidden></div>
-  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Architecture diagram"></svg></div>
-  <div class="metrics" id="metrics"></div>
-  <div class="narr">
-   <div><h4 id="stitle"></h4><p id="stext"></p></div>
-   <div class="ctrl">
-    <button class="btn" id="back">Back</button>
-    <div class="dots" id="dots"></div>
-    <button class="btn" id="replay" title="Replay animation">Replay</button>
-    <button class="btn go" id="next">Next</button>
+  <div class="stage" id="stage">
+   <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Picture of this step"></svg></div>
+   <div class="panel">
+    <div class="body" id="body">
+     <p class="analogy" id="analogy"></p>
+     <div class="say" aria-live="polite"><h4 id="stitle"></h4><p id="stext"></p></div>
+     <div class="metrics" id="metrics"></div>
+     <div id="key"></div>
+     <div id="quiz"></div>
+    </div>
+    <div class="ctrl">
+     <div class="dots" id="dots"></div>
+     <button class="btn" id="back">Back</button>
+     <button class="btn" id="replay" title="Replay animation">Replay</button>
+     <button class="btn go" id="next">Next</button>
+    </div>
    </div>
   </div>
-  <div id="key"></div>
-  <div id="quiz"></div>
   <div class="pop" id="pop" role="tooltip" hidden></div>
  </main>
 </div>
-<script src="../pictures.js"></script>
+<script src="../pictures.js?v=2"></script>
 <script>
 {
 const LV=[{"t":"Cybersecurity · Level 1","short":"Level 1","s":"The basics","m":[{"t":"Why security matters","l":[{"id":"locks-you-never-see","t":"The locks you never see","s":"How often security protects you before lunch.","a":"Water pipes: you only think about them when something leaks.","nodes":{"u":["You","person","nw"],"i":["The internet","cloud","c"],"b":["Your bank","bank","ne"],"f":["A friend","person","sw",1],"s":["A shop","shop","se",2]},"st":[["You check your balance","You open your banking app. Your phone and the bank are far apart, so your request has to cross the internet to get there.","","b","","",{"f":"u>i i>b b>i* i>u*","hot":"b","say":{"u":"How much is left?"}}],["You text a friend","Your message takes the same public roads. On the way it passes through equipment owned by companies you've never heard of.","","f","","",{"f":"u>i i>f","hot":"f","say":{"u":"Lunch at 12?","f":"Yes!"}}],["You buy something","You tap your card. The shop asks your bank whether the payment is fine, and the answer comes back in a second or two.","","s b","","",{"f":"s>i i>b b>i* i>s*","hot":"s b","say":{"s":"Is this card OK?","b":"Approved"}}],["Now take the locks away","Without protection, each of those trips would be like a postcard. Anyone who handled it could read it, or change it.","","","","i",{"f":"u>i? i>b? s>i?","bad":"i","say":{"i":"I can read this"}}],["Security is the quiet part","Today most of these trips are locked automatically. This course shows what those locks are, how they work, and what happens when one fails.","","i","","",{"f":"u>i# i>b# i>f# s>i#","hot":"i","mark":{"u":"lock","b":"lock","f":"lock","s":"lock"}}]],"k":"Almost everything you do online crosses public networks. Security is what makes that safe.","aws":"Look at the address of a site you use. If it starts with https, the trip between you and that site is locked.","q":["Why does online banking need protection on the way?",["The request crosses networks you don't control","Banks are always closed at night","Phones can't store numbers","Locked messages travel faster"],0,"Your request passes through equipment owned by many different companies, so it has to be safe even if one of them is watching."],"map":{"u":["You","person","nw"],"i":["The internet","cloud","c"],"b":["Your bank","bank","ne"],"f":["A friend","person","sw",1],"s":["A shop","shop","se",2]},"n":""},{"id":"three-promises","t":"What “secure” really means","s":"Three promises every secure system tries to keep.","a":"A good mail service: nobody opens your letters, nobody changes them, and they actually arrive.","nodes":{"u":["You","person","nw"],"i":["The internet","cloud","c"],"b":["Your bank","bank","ne"],"x":["A stranger","stranger","sw",1,1]},"st":[["You send a message","You ask your bank to send $50 to Sam. For this to be safe, three things have to stay true.","","b","","",{"f":"u>i i>b","hot":"b","say":{"u":"Send $50 to Sam"}}],["1. It stays private","Only you and the bank can read it. A stranger who copies the message sees nothing but scrambled text. The formal word is confidentiality.","","b","","",{"f":"u>i# i>b# i>x%","hot":"b","say":{"x":"x9#kQ2… what?"},"mark":{"b":"ok"}}],["2. It stays unchanged","If someone turns $50 into $5,000 on the way, the bank can tell the message was changed and refuses it. The formal word is integrity.","","","","x",{"f":"u>i# x>i! i>b!","bad":"x","say":{"x":"Make it $5,000","b":"This was changed"},"mark":{"b":"no"}}],["3. It's there when you need it","A stranger can flood the bank with fake requests. Nothing is stolen, but you still can't pay your rent. The formal word is availability.","","","","b",{"f":"x>i! i>b! x>i! i>b!","bad":"b","say":{"u":"Hello?","b":"Too busy!"}}],["Remember the three","Put together, confidentiality, integrity and availability are called the CIA triad. It has nothing to do with the spy agency. Most security problems break at least one of the three.","","u b","","",{"f":"u>i# i>b# b>i# i>u#","hot":"u b","say":{"b":"Done: $50 to Sam"},"mark":{"b":"ok"}}]],"k":"Secure means private, unchanged, and there when you need it.","aws":"Next time you read about a hack in the news, ask which of the three promises was broken.","q":["A hospital's files get locked by ransomware, so staff can't open them. Which promise is clearly broken?",["Availability","Speed","Confidentiality","None, because the files still exist"],0,"The files are there, but staff can't use them when they need them. If the attackers also copied the files, confidentiality is broken too."],"map":{"u":["You","person","nw"],"i":["The internet","cloud","c"],"b":["Your bank","bank","ne"],"x":["A stranger","stranger","sw",1,1]},"n":""},{"id":"who-is-listening","t":"Who might be listening","s":"The stops between you and a website.","a":"Passing a note across a classroom: everyone on the way could take a peek.","nodes":{"u":["You","person","nw"],"m":["Café Wi-Fi","wifi","c"],"x":["At the next table","stranger","sw",1,1],"s":["A website","server","se",2]},"st":[["Stop 1: the café Wi-Fi","You're in a café. Your phone talks to the Wi-Fi by radio, and radio spreads in every direction, not only towards the router.","","m","","",{"f":"u>m","hot":"m","say":{"u":"Free Wi-Fi, nice"}}],["The next table","On open Wi-Fi with no password, someone nearby can pick up the same radio signals. They don't have to touch your phone, and you won't notice.","","","","x",{"f":"u>m m>x?","bad":"x","say":{"x":"I hear that too"}}],["Stop 2: your internet provider","Next comes the company that provides the internet connection. Even when the message itself is locked, it can usually see which site you're visiting.","","m","","",{"f":"u>m# m>s#","hot":"m","as":{"m":["Internet provider","tower"]},"say":{"m":"I see where, not what"}}],["Stop 3: the website","At the end, the website can read what you sent, because you sent it to them. A locked trip doesn't make the website honest.","","s","","",{"f":"u>m# m>s#","hot":"s","as":{"m":["The internet","cloud"]},"say":{"s":"Thanks for the info"}}],["Lock the message, not the road","You can't choose who sits in the middle, so assume someone is always listening. Encryption turns your message into nonsense for everyone except the two ends.","","u s","","",{"f":"u>m# m>x% m>s#","hot":"u s","as":{"m":["The internet","cloud"]},"say":{"x":"It's just noise"},"mark":{"u":"lock","s":"lock"}}]],"k":"Treat every network as public. Protect the message itself, not the road it travels on.","aws":"On public Wi-Fi, use sites and apps with HTTPS, which is most of them today. If your browser shows a certificate warning, stop there.","q":["You open an HTTPS site on café Wi-Fi. What can someone at the next table most likely learn?",["Maybe which site you're on, but not what you type","Your password and everything you type","Every file on your phone","Your bank balance"],0,"HTTPS locks the content of the trip. The name of the site can often still be seen."],"map":{"u":["You","person","nw"],"m":["Café Wi-Fi","wifi","c"],"x":["At the next table","stranger","sw",1,1],"s":["A website","server","se",2]},"n":""},{"id":"who-attacks","t":"Who attacks, and why","s":"Most attackers want money, and they pick the easiest door.","a":"A thief walking down a street, trying every car door until one opens.","nodes":{"x":["An attacker","stranger","nw",0,1],"i":["The internet","cloud","c"],"h":["You","person","ne"],"c":["A big company","server","se"],"s":["A small shop","shop","sw"]},"st":[["It's rarely personal","Most attackers aren't after you by name. They run programs that try huge numbers of accounts and websites, looking for any open door.","","","","x",{"f":"x>i! i>h! i>c! i>s!","bad":"x","say":{"x":"Anyone will do"}}],["Criminals want money","This is the biggest group. They steal passwords and card numbers to sell, or lock your files with ransomware and ask you to pay.","","","","s",{"f":"x>i! i>s! s>i* i>x*","bad":"s","say":{"x":"Pay to unlock","s":"My files won't open"}}],["Insiders already have a key","Sometimes it's someone who works there, or used to. An old account that nobody closed is an open door.","","","","c",{"f":"x>i i>c","bad":"c","as":{"x":["Former employee","stranger"]},"say":{"x":"My login still works"}}],["Governments play a long game","Some countries run skilled teams that spy on companies and other governments. They're patient and well funded, but most people are not their target.","","","","c",{"f":"x>i! i>c!","bad":"c","as":{"x":["A state team","stranger"]},"say":{"x":"We can wait"}}],["Be a harder door","Since most attackers want the easy option, the basics go a long way: a different password for every site, two-step login, and updates.","","h c s","","",{"f":"x>i! i>h!","hot":"h c s","say":{"x":"Not worth it"},"mark":{"h":"lock","c":"lock","s":"lock"}}]],"k":"Most attacks are automatic and look for easy targets. The basics stop a lot of them.","aws":"Turn on two-step login for your email first. Whoever controls your email can reset most of your other passwords.","q":["Why do small shops get attacked too?",["Attack programs try everyone and take whatever opens","Attackers only like small shops","Small shops have more money than banks","It's always a former employee"],0,"Most attacks are automatic. Nobody has to choose the shop; its open door is enough."],"map":{"x":["An attacker","stranger","nw",0,1],"i":["The internet","cloud","c"],"h":["You","person","ne"],"c":["A big company","server","se"],"s":["A small shop","shop","sw"]},"n":""},{"id":"layers","t":"Layers, not one big wall","s":"Why good security expects something to fail.","a":"A home with a locked door, an alarm, and the valuables in a safe.","nodes":{"x":["An attacker","stranger","nw",0,1],"l":["Login","lock","c"],"d":["Customer data","database","se"],"p":["Second check","phone","ne",1],"m":["Alarm","alarm","sw",3]},"st":[["One wall isn't enough","This company protects its data with a password and nothing else. Once the attacker guesses it, everything is open.","","","","d",{"f":"x>l! l>d!","bad":"d","say":{"x":"Guessed it"}}],["Layer 1: a second check","With two-step login, the password alone isn't enough. The login also asks for a code from the owner's phone, and the attacker doesn't have it.","","p","","",{"f":"x>l! l>p","hot":"p","say":{"l":"Code, please"},"mark":{"l":"no"}}],["Layer 2: small keys","Say the attacker still gets in. Each account can only open what its owner needs, so one stolen login shows a little, not everything.","","d","","",{"f":"x>l! l>d!","hot":"d","say":{"d":"Just this one page"}}],["Layer 3: an alarm","Someone has to notice. The system watches for odd behaviour, like a login at 3 am from a new country, and warns the team.","","m","","",{"f":"x>l! l>m","hot":"m","say":{"m":"Strange login!"}}],["Layer 4: a backup","If everything else fails, a separate copy brings the data back. That's why losing one layer is a bad day, not the end.","","p d","","",{"f":"p>l* l>d*","hot":"p d","as":{"p":["Backup copy","database"],"l":["Recovery","shield"]},"say":{"d":"Good as new"},"mark":{"d":"ok"}}]],"k":"Expect any single lock to fail, and make sure another one is waiting behind it.","aws":"Your own layers: a password manager, two-step login, automatic updates, and a backup of your photos.","q":["What is the main idea of security in layers?",["If one protection fails, another still stands","One very strong password is enough","More passwords for every page","Attackers get tired of reading"],0,"No lock is perfect, so good systems never depend on just one."],"map":{"x":["An attacker","stranger","nw",0,1],"l":["Login","lock","c"],"d":["Customer data","database","se"],"p":["Second check","phone","ne",1],"m":["Alarm","alarm","sw",3]},"n":""},{"id":"review-why-security-matters","t":"Module review","s":"Five quick questions to check what stuck.","qs":[["three-promises","A thief copies a customer list but changes nothing. Which promise is broken?","Confidentiality","Integrity","Availability","The data is intact and still there, but it's no longer private."],["who-is-listening","A site's address starts with https. What does that tell you?","The trip is locked, not that the site is honest","The site is run by a bank","Nobody can see you online","A fake shop can have a locked connection too."],["who-attacks","What makes someone a likely target for most criminals?","An easy way in","A famous name","A new phone","Most attacks are automatic and look for easy doors."],["layers","Someone guesses your password, but you use two-step login. What happens?","They still need your code","They're in","Your account is deleted","The second layer holds when the first one fails."]],"n":"","st":[]}]}]}];
@@ -293,7 +320,7 @@ const G={
 "Step Functions":["AWS Step Functions","Lets you chain AWS services into a workflow with retries and error handling."],
 "Performance Insights":["Amazon RDS Performance Insights","A dashboard showing which queries put the most load on your database."]};
 const GRE=new RegExp('(?<![\\w-])('+Object.keys(G).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&')).join('|')+')(?![\\w-])','g');
-const gloss=t=>{const seen=new Set();return esc(t).replace(GRE,k=>{if(seen.has(k))return k;seen.add(k);return`${k}<button class="ib" type="button" data-g="${k}" aria-label="What is ${k}?" aria-expanded="false">i</button>`})};
+const gloss=t=>{const seen=new Set();return (esc(t).replace(GRE,k=>{if(seen.has(k))return k;seen.add(k);return`${k}<button class="ib" type="button" data-g="${k}" aria-label="What is ${k}?" aria-expanded="false">i</button>`})).replace(/([^\s<>]*)(<button class="ib"[^>]*>i<\/button>)([^\s<]*)/g,'<n-b>$1$2$3</n-b>')};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -333,7 +360,11 @@ let stop=()=>{},cast=[],castFor=-1;
 function draw(){
  const l=L[cur],W=$('fig').clientWidth;stop();if(!l.map||!W)return;lastW=W;
  if(castFor!==cur){cast=newCast();castFor=cur}
- stop=renderScene($('svg'),W,l.map,step,l.st[step][6],cast,reduce,l.roads);
+ /* side by side on wide screens: the picture fills what is left of the window */
+ const side=matchMedia('(min-width:1100px)').matches,room=side?Math.max(400,Math.min(760,Math.floor(innerHeight-$('stage').getBoundingClientRect().top-scrollY-20))):0;
+ document.body.style.setProperty('--head',document.querySelector('header').offsetHeight+'px');
+ $('stage').style.setProperty('--room',room+'px');
+ stop=renderScene($('svg'),W,l.map,step,l.st[step][6],cast,reduce,l.roads,room);
 }
 
 /* Module reviews: four questions on the module and one from an earlier lesson */
@@ -361,7 +392,7 @@ $('rev').addEventListener('click',e=>{
  else if(d.go!==undefined){go(+d.go);window.scrollTo({top:0})}});
 
 function render(){
- const l=L[cur],S=l.st[step],extra=!l.q;document.body.classList.toggle('extra',extra);$('rev').hidden=!extra;
+ const l=L[cur],S=l.st[step],extra=!l.q;document.body.classList.toggle('extra',extra);document.body.classList.toggle('first',step===0);document.body.classList.toggle('asking',quizOpen);document.body.classList.toggle('last',!extra&&step===l.st.length-1);$('body').scrollTop=0;$('rev').hidden=!extra;
  if(extra){stop();hidePop();const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;$('title').textContent=l.t;$('sum').textContent=l.s;list();startReview();return}
  hidePop();{const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;}$('title').innerHTML=gloss(l.t);$('sum').innerHTML=gloss(l.s);$('analogy').innerHTML='<span>Think of it like this</span>'+gloss(l.a);
  $('stitle').textContent=S[0];$('stext').innerHTML=gloss(S[1]);
@@ -380,7 +411,7 @@ function go(i,s){const pl=L[cur]?M[L[cur].m].lv:-1;cur=i;{const nl=M[L[cur].m].l
 function next(){
  const l=L[cur];
  if(step<l.st.length-1){step++;render()}
- else if(!quizOpen){quizOpen=true;render();$('quiz').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ else if(!quizOpen){quizOpen=true;render();$('body').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
  else if(cur<L.length-1){done.add(l.id);save();go(cur+1);window.scrollTo({top:0})}
  else{done.add(l.id);save();render()}
 }
@@ -413,6 +444,7 @@ $('quiz').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();return}if(e.target.matches('input,textarea')||!L[cur].q)return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')back()});
 const ro=new ResizeObserver(()=>{if($('fig').clientWidth!==lastW)draw()});ro.observe($('fig'));
+let hWas=innerHeight;addEventListener('resize',()=>{if(innerHeight!==hWas&&matchMedia('(min-width:1100px)').matches){hWas=innerHeight;draw()}});
 const fromHash=()=>{const i=L.findIndex(l=>l.id===location.hash.slice(1));if(i>=0&&i!==cur)go(i);};
 window.addEventListener('hashchange',fromHash);
 const start=L.findIndex(l=>l.id===location.hash.slice(1));
