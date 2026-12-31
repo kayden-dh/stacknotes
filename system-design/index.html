@@ -138,20 +138,25 @@ header{padding:12px max(2vw,16px)}header h1{font-size:26px}header p{display:none
 .quiz{margin-top:0}.key{margin-top:0}
 .dots{flex:1 0 100%;padding:0}.dots i{flex:1;width:auto}
 .ctrl .go{flex:1}
-@media(max-width:1099px){body:not(.first) .analogy{display:none}
- .ctrl{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}}
+details.analogy{margin:0;padding:0;max-width:none}
+.analogy summary{position:relative;padding:9px 38px 9px 14px;font-size:14px;font-weight:600;color:var(--acc);cursor:pointer;list-style:none;border-radius:10px}
+.analogy summary::-webkit-details-marker{display:none}
+.analogy summary::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+.analogy[open] summary::after{transform:translateY(-25%) rotate(225deg)}
+.analogy p{margin:0;padding:0 14px 11px}
+@media(max-width:1099px){ .ctrl{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}}
 @media(min-width:1100px){
  .wrap{max-width:1760px;grid-template-columns:270px minmax(0,1fr)}
  main{padding:14px 24px 20px}main h2{margin:0;font-size:32px}.sum{margin-bottom:12px}
  .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,440px);gap:18px}
  .panel{display:flex;flex-direction:column;height:var(--room);margin:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
  aside{max-height:none;height:calc(100vh - var(--head,66px))}
- .last .analogy{display:none}
  .body{flex:1;overflow-y:auto;min-height:0}
  .ctrl{padding-top:14px;border-top:1px solid var(--line)}
  .panel .analogy{background:var(--bg)}.panel .btn{padding:8px 14px}
  .panel .quiz{padding:0;border:0;background:none}
 }
+@media(min-width:1100px) and (max-height:830px){.last .analogy{display:none}}
 @media(min-width:1100px) and (max-height:740px){.sum{display:none}main h2{margin-bottom:10px}.panel{padding:14px}.body{gap:10px}.say h4{font-size:20px}.say p,.key p{font-size:16px;line-height:1.5}.key{padding:12px 14px}.opt{padding:7px 12px;min-height:44px}}
 .les.extra{color:var(--acc);font-weight:600}.les.extra b{border-radius:5px}
 .qn{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -192,7 +197,7 @@ header{padding:12px max(2vw,16px)}header h1{font-size:26px}header p{display:none
    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Picture of this step"></svg></div>
    <div class="panel">
     <div class="body" id="body">
-     <p class="analogy" id="analogy"></p>
+     <details class="analogy" id="analogy" open><summary>Think of it like this</summary><p id="antext"></p></details>
      <div class="say" aria-live="polite"><h4 id="stitle"></h4><p id="stext"></p></div>
      <div class="metrics" id="metrics"></div>
      <div id="key"></div>
@@ -393,7 +398,7 @@ $('rev').addEventListener('click',e=>{
 function render(){
  const l=L[cur],S=l.st[step],extra=!l.q;document.body.classList.toggle('extra',extra);document.body.classList.toggle('first',step===0);document.body.classList.toggle('asking',quizOpen);document.body.classList.toggle('last',!extra&&step===l.st.length-1);$('body').scrollTop=0;$('rev').hidden=!extra;
  if(extra){stop();hidePop();const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;$('title').textContent=l.t;$('sum').textContent=l.s;list();startReview();return}
- hidePop();{const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;}$('title').innerHTML=gloss(l.t);$('sum').innerHTML=gloss(l.s);$('analogy').innerHTML='<span>Think of it like this</span>'+gloss(l.a);
+ hidePop();{const lv=M[l.m].lv,mn=M.filter(m=>m.lv===lv).indexOf(M[l.m])+1;$('crumb').textContent=(LV.length>1?LV[lv].short+' · ':'')+`Module ${mn} · ${M[l.m].t}`;}$('title').innerHTML=gloss(l.t);$('sum').innerHTML=gloss(l.s);$('antext').innerHTML=gloss(l.a);$('analogy').open=step===0;
  $('stitle').textContent=S[0];$('stext').innerHTML=gloss(S[1]);
  $('metrics').innerHTML=(S[4]||'').split('|').filter(Boolean).map(m=>{const[k,v]=m.split('=');return`<span><em>${gloss(k)}</em>${esc(v)}</span>`}).join('');
  $('dots').innerHTML=l.st.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
